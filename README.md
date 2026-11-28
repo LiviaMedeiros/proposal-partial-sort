@@ -44,6 +44,14 @@ The selection is frequently shuffled to make it less irrigatingly obvious and sp
 
 Let's say, we are running out of space and want to find biggest files. There might be millions of files and we don't need more than 100, but sorting them will cause OOM.
 
+#### Streaming data
+
+Logs, chat messages, tables, anything that has many lines and is either emitted as stream, or is just a file than can be read line by line without mapping whole thing in memory. Full sorting, even if not reaching OOM threshold, has to hold everything in memory until all data is read. Partial sort would only hold desired amount of items.
+
+#### And so on...
+
+The [.sort().slice()](https://github.com/search?q=%2F%5C.%5Cs*%28%3F%3Asort%7CtoSorted%29%5Cs*%5C%28%28%3F%3A%5B%5E%28%29%5D%7C%5C%28%28%3F%3A%5B%5E%28%29%5D%7C%5C%28%5B%5E%28%29%5D*%5C%29%29*%5C%29%29*%5C%29%5Cs*%5C.%5Cs*slice%5Cs*%5C%28%5Cs*%28%3F%3A%5B%5E%28%29%5Cs%5D%7C%5C%28%28%3F%3A%5B%5E%28%29%5D%7C%5C%28%5B%5E%28%29%5D*%5C%29%29*%5C%29%29%28%3F%3A%28%3F%3A%5B%5E%28%29%5D%7C%5C%28%28%3F%3A%5B%5E%28%29%5D*%7C%5B%5E%28%29%5D%7C%5C%28%5B%5E%28%29%5D*%5C%29%29*%5C%29%29*%29%5C%29%2F+language%3Ajavascript&type=code) pattern happens quite frequently in the wild.
+
 ## Solution
 
 We can improve this from `O(n log n)` time and `O(n)` space complexity to `O(n log k)` time and `O(k)` memory by ignoring every `x > max(H)` element, where `H` is the set of element currently held.

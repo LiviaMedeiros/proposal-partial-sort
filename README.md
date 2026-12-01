@@ -58,17 +58,37 @@ We can improve this from `O(n log n)` time and `O(n)` space complexity to `O(n l
 
 ## Proposed API
 
-`Array.prototype.top(k, compareFn)`.
+`Iterator.prototype.top(k, compareFn)`.
 
 ```js
 const array = [ 5, 1, 4, 3, 6, 8, 2, 7, 9 ];
-const topItemsFromFuture = array.top(3); // [ 1, 2, 3 ]
+const topItemsFromFuture = array.values().top(3); // [ 1, 2, 3 ]
 ```
 
-## Additional API
+## Additional API considering for this proposal
 
-`Iterator.prototype.top(k, compareFn)`. Same but for `Iterator`.
-`TypedArray.prototype.top(k, compareFn)`. Same but for `TypedArray`s.
+- `AsyncIterator.prototype.top(k, compareFn)`.
+  Same but for `AsyncIterator`.
+  Pros:
+    - lazy calculation gets lazier
+    - faster and better than `(await Array.fromAsync(asyncIterator)).sort(compareFn).slice(-k)`
+    - consistency
+  Cons:
+    - [Async Iterator Helpers](https://tc39.es/proposal-async-iterator-helpers/) are currently at Stage 2 draft stage
+    - might be slower than purely sync version
+- `Array.prototype.top(k, compareFn)`.
+  Same but for `Array`.
+  Pros:
+    - nice syntax sugar for rewriting legacy code
+    - might be optimized in native implementations if `length` is known.
+  Cons:
+    - implementors are reluctant about adding new methods on `Array.prototype`
+- `TypedArray.prototype.top(k, compareFn)`.
+  Same but for `TypedArray`s.
+  Pros:
+    - consistency
+  Cons:
+    - usecases currently unknown
 
 ## Prior art
 
@@ -95,6 +115,7 @@ This proposal prefers defining separate method, because:
 - Adding new method is likely to be less breaking change than changing signature of already implemented method
 - The internal implementation for partial sort should be different from regular sort, which will likely introduce incompatibility or surprising behaviour (especially if `compareFn` has side effects)
 - We don't chase inplace partial sort so it would be incompatible with `Array.prototype.sort`
+- We focus on `Iterator` first, enabling memory-friendly evaluation
 
 ### Leaving `array.sort(compareFn).slice(...)` optimization to engines
 
@@ -103,6 +124,8 @@ Implementations can not automatically perform partial sort when they see sort+sl
 - What if `array` is inspected when it's supposed to be fully sorted?
 - What if `compareFn` has side effects?
 - What if `compareFn` throws?
+
+Also even if optimized, it still requires building `Array` first, making it consume `O(n)` memory even when it's avoidable.
 
 ## Polyfill
 
@@ -114,7 +137,7 @@ This polyfill is not production-ready, does not follow any formal spec, and will
 
 See [benchmark.mjs](./benchmark.mjs).
 
-The benchmark uses Node.js's builtin `node:bench` module. It compares polyfilled `Array.prototype.top()` impelementation against `.toSorted().slice()` and `iter-tools`'s `__takeSorted()`.
+The benchmark uses Node.js's builtin `node:bench` module. It compares polyfilled `Iterator.prototype.top()` and `Array.prototype.top()` impelementations against `.toSorted().slice()` and `iter-tools`'s `__takeSorted()`.
 
 ### Benchmark results
 

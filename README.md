@@ -137,7 +137,7 @@ This polyfill is not production-ready, does not follow any formal spec, and will
 
 See [benchmark.mjs](./benchmark.mjs).
 
-The benchmark uses Node.js's builtin `node:bench` module. It compares polyfilled `Iterator.prototype.top()` and `Array.prototype.top()` impelementations against `.toSorted().slice()` and `iter-tools`'s `__takeSorted()`.
+The benchmark uses Node.js's builtin `node:bench` module. It compares polyfilled impelementations against `.toSorted().slice()` and `iter-tools`'s `__takeSorted()`.
 
 ### Benchmark results
 
@@ -145,177 +145,447 @@ The benchmark uses Node.js's builtin `node:bench` module. It compares polyfilled
 <summary>Raw results</summary>
 
 ```r
-node: v28.0.0-pre (V8 15.8.62.61-node.4), linux x64 (Linux 7.3.6-gentoo-g7)
+node: v28.0.0-pre (V8 15.8.62.61-node.4), linux x64 (Linux 7.3.7-gentoo-g7)
 cpu: 24 x Intel(R) Xeon(R) CPU           X5675  @ 3.07GHz (available parallelism: 24)
-memory: 47.2 GiB total, 46.2 GiB free
-load average: 0.08, 0.03, 0.18
+memory: 47.2 GiB total, 46.3 GiB free
+load average: 0.15, 0.03, 0.01
 exec argv: --experimental-bench --bench
 
 benchmark | samples | mean rate | 95% CI | median rate | warning
-array > polyfill .top > n=10 k=1 | 30 | 225.66k ops/s | [222.20k ops/s, 229.13k ops/s] | 227.25k ops/s | skewed
-array > iter-tools __takeSorted + toArray > n=10 k=1 | 30 | 30.73k ops/s | [29.11k ops/s, 32.36k ops/s] | 32.12k ops/s | noisy, skewed
-array > toSorted + slice > n=10 k=1 | 30 | 304.43k ops/s | [299.69k ops/s, 309.18k ops/s] | 305.06k ops/s | skewed
-iterable > polyfill .top > n=10 k=1 | 30 | 167.81k ops/s | [153.64k ops/s, 181.97k ops/s] | 166.52k ops/s | noisy, skewed
-iterable > iter-tools __takeSorted + toArray > n=10 k=1 | 30 | 38.58k ops/s | [34.99k ops/s, 42.17k ops/s] | 43.31k ops/s | noisy, skewed
-iterable > toArray + sort + slice > n=10 k=1 | 30 | 204.50k ops/s | [192.85k ops/s, 216.15k ops/s] | 209.97k ops/s | noisy, skewed
-array > polyfill .top > n=10 k=10 | 30 | 125.21k ops/s | [118.47k ops/s, 131.94k ops/s] | 128.61k ops/s | noisy, skewed
-array > iter-tools __takeSorted + toArray > n=10 k=10 | 30 | 30.88k ops/s | [28.66k ops/s, 33.10k ops/s] | 32.85k ops/s | noisy, skewed
-array > toSorted + slice > n=10 k=10 | 30 | 238.59k ops/s | [231.14k ops/s, 246.04k ops/s] | 244.20k ops/s | noisy, skewed
-iterable > polyfill .top > n=10 k=10 | 30 | 153.90k ops/s | [135.27k ops/s, 172.53k ops/s] | 144.51k ops/s | noisy
-iterable > iter-tools __takeSorted + toArray > n=10 k=10 | 30 | 35.86k ops/s | [32.76k ops/s, 38.96k ops/s] | 33.92k ops/s | noisy
-iterable > toArray + sort + slice > n=10 k=10 | 30 | 212.25k ops/s | [203.70k ops/s, 220.81k ops/s] | 212.86k ops/s | noisy
-array > polyfill .top > n=100 k=1 | 30 | 179.60k ops/s | [171.73k ops/s, 187.46k ops/s] | 185.15k ops/s | noisy, skewed
-array > iter-tools __takeSorted + toArray > n=100 k=1 | 30 | 22.17k ops/s | [21.70k ops/s, 22.64k ops/s] | 22.51k ops/s | noisy, skewed
-array > toSorted + slice > n=100 k=1 | 30 | 47.70k ops/s | [46.48k ops/s, 48.93k ops/s] | 48.72k ops/s | noisy, skewed
-iterable > polyfill .top > n=100 k=1 | 30 | 121.66k ops/s | [117.39k ops/s, 125.94k ops/s] | 123.93k ops/s | noisy, skewed
-iterable > iter-tools __takeSorted + toArray > n=100 k=1 | 30 | 28.80k ops/s | [28.27k ops/s, 29.32k ops/s] | 29.13k ops/s | skewed
-iterable > toArray + sort + slice > n=100 k=1 | 30 | 35.89k ops/s | [35.56k ops/s, 36.21k ops/s] | 35.83k ops/s | skewed
-array > polyfill .top > n=100 k=10 | 30 | 36.02k ops/s | [31.78k ops/s, 40.26k ops/s] | 41.20k ops/s | noisy, skewed
-array > iter-tools __takeSorted + toArray > n=100 k=10 | 30 | 19.90k ops/s | [18.93k ops/s, 20.86k ops/s] | 20.64k ops/s | noisy, skewed
-array > toSorted + slice > n=100 k=10 | 30 | 48.53k ops/s | [48.18k ops/s, 48.88k ops/s] | 48.89k ops/s | skewed
-iterable > polyfill .top > n=100 k=10 | 30 | 52.42k ops/s | [46.68k ops/s, 58.16k ops/s] | 62.10k ops/s | noisy
-iterable > iter-tools __takeSorted + toArray > n=100 k=10 | 30 | 23.11k ops/s | [22.20k ops/s, 24.02k ops/s] | 23.69k ops/s | noisy, skewed
-iterable > toArray + sort + slice > n=100 k=10 | 30 | 20.71k ops/s | [18.76k ops/s, 22.65k ops/s] | 22.57k ops/s | noisy, skewed
-array > polyfill .top > n=100 k=100 | 30 | 23.04k ops/s | [20.71k ops/s, 25.37k ops/s] | 18.86k ops/s | noisy
-array > iter-tools __takeSorted + toArray > n=100 k=100 | 30 | 16.55k ops/s | [15.88k ops/s, 17.22k ops/s] | 17.49k ops/s | noisy, skewed
-array > toSorted + slice > n=100 k=100 | 30 | 48.35k ops/s | [47.94k ops/s, 48.76k ops/s] | 48.30k ops/s | skewed
-iterable > polyfill .top > n=100 k=100 | 30 | 29.87k ops/s | [29.64k ops/s, 30.10k ops/s] | 29.89k ops/s |
-iterable > iter-tools __takeSorted + toArray > n=100 k=100 | 30 | 12.25k ops/s | [11.62k ops/s, 12.87k ops/s] | 12.73k ops/s | noisy, skewed
-iterable > toArray + sort + slice > n=100 k=100 | 30 | 34.18k ops/s | [32.43k ops/s, 35.93k ops/s] | 35.77k ops/s | noisy, skewed
-array > polyfill .top > n=1000 k=1 | 30 | 25.19k ops/s | [24.55k ops/s, 25.84k ops/s] | 25.84k ops/s | noisy, skewed
-array > iter-tools __takeSorted + toArray > n=1000 k=1 | 30 | 6.23k ops/s | [6.12k ops/s, 6.35k ops/s] | 6.32k ops/s | skewed
-array > toSorted + slice > n=1000 k=1 | 30 | 2.33k ops/s | [2.01k ops/s, 2.65k ops/s] | 1.96k ops/s | noisy
-iterable > polyfill .top > n=1000 k=1 | 30 | 18.52k ops/s | [18.17k ops/s, 18.87k ops/s] | 18.83k ops/s | noisy, skewed
-iterable > iter-tools __takeSorted + toArray > n=1000 k=1 | 30 | 2.74k ops/s | [2.51k ops/s, 2.97k ops/s] | 2.62k ops/s | noisy, skewed
-iterable > toArray + sort + slice > n=1000 k=1 | 30 | 3.03k ops/s | [3.01k ops/s, 3.05k ops/s] | 3.05k ops/s | skewed
-array > polyfill .top > n=1000 k=10 | 30 | 26.86k ops/s | [26.43k ops/s, 27.29k ops/s] | 27.30k ops/s | skewed
-array > iter-tools __takeSorted + toArray > n=1000 k=10 | 30 | 3.07k ops/s | [3.02k ops/s, 3.13k ops/s] | 3.12k ops/s | skewed
-array > toSorted + slice > n=1000 k=10 | 30 | 3.72k ops/s | [3.69k ops/s, 3.75k ops/s] | 3.71k ops/s |
-iterable > polyfill .top > n=1000 k=10 | 30 | 16.75k ops/s | [16.56k ops/s, 16.93k ops/s] | 16.92k ops/s | skewed
-iterable > iter-tools __takeSorted + toArray > n=1000 k=10 | 30 | 3.98k ops/s | [3.91k ops/s, 4.05k ops/s] | 4.07k ops/s | skewed
-iterable > toArray + sort + slice > n=1000 k=10 | 30 | 2.45k ops/s | [2.23k ops/s, 2.67k ops/s] | 2.38k ops/s | noisy
-array > polyfill .top > n=1000 k=100 | 30 | 4.43k ops/s | [4.26k ops/s, 4.59k ops/s] | 4.55k ops/s | noisy, skewed
-array > iter-tools __takeSorted + toArray > n=1000 k=100 | 30 | 2.78k ops/s | [2.72k ops/s, 2.84k ops/s] | 2.83k ops/s | noisy, skewed
-array > toSorted + slice > n=1000 k=100 | 30 | 3.79k ops/s | [3.77k ops/s, 3.81k ops/s] | 3.82k ops/s |
-iterable > polyfill .top > n=1000 k=100 | 30 | 8.61k ops/s | [8.51k ops/s, 8.70k ops/s] | 8.63k ops/s |
-iterable > iter-tools __takeSorted + toArray > n=1000 k=100 | 30 | 2.06k ops/s | [1.89k ops/s, 2.24k ops/s] | 1.87k ops/s | noisy
-iterable > toArray + sort + slice > n=1000 k=100 | 30 | 2.17k ops/s | [1.96k ops/s, 2.37k ops/s] | 1.89k ops/s | noisy
-array > polyfill .top > n=1000 k=1000 | 30 | 3.09k ops/s | [3.07k ops/s, 3.10k ops/s] | 3.10k ops/s | skewed
-array > iter-tools __takeSorted + toArray > n=1000 k=1000 | 30 | 1.59k ops/s | [1.52k ops/s, 1.66k ops/s] | 1.47k ops/s | noisy
-array > toSorted + slice > n=1000 k=1000 | 30 | 3.78k ops/s | [3.76k ops/s, 3.80k ops/s] | 3.80k ops/s |
-iterable > polyfill .top > n=1000 k=1000 | 30 | 2.45k ops/s | [2.25k ops/s, 2.65k ops/s] | 2.82k ops/s | noisy
-iterable > iter-tools __takeSorted + toArray > n=1000 k=1000 | 30 | 1.79k ops/s | [1.77k ops/s, 1.81k ops/s] | 1.80k ops/s | skewed
-iterable > toArray + sort + slice > n=1000 k=1000 | 30 | 2.20k ops/s | [2.00k ops/s, 2.40k ops/s] | 1.88k ops/s | noisy
-array > polyfill .top > n=10000 k=1 | 30 | 2.85k ops/s | [2.58k ops/s, 3.11k ops/s] | 3.29k ops/s | noisy
-array > iter-tools __takeSorted + toArray > n=10000 k=1 | 30 | 761.98 ops/s | [728.45 ops/s, 795.51 ops/s] | 803.66 ops/s | noisy, skewed
-array > toSorted + slice > n=10000 k=1 | 30 | 301.53 ops/s | [301.34 ops/s, 301.72 ops/s] | 301.74 ops/s |
-iterable > polyfill .top > n=10000 k=1 | 30 | 1.93k ops/s | [1.91k ops/s, 1.95k ops/s] | 1.94k ops/s | skewed
-iterable > iter-tools __takeSorted + toArray > n=10000 k=1 | 30 | 661.21 ops/s | [650.83 ops/s, 671.58 ops/s] | 673.17 ops/s | skewed
-iterable > toArray + sort + slice > n=10000 k=1 | 30 | 251.40 ops/s | [251.21 ops/s, 251.59 ops/s] | 251.41 ops/s |
-array > polyfill .top > n=10000 k=10 | 30 | 3.49k ops/s | [3.45k ops/s, 3.52k ops/s] | 3.53k ops/s | skewed
-array > iter-tools __takeSorted + toArray > n=10000 k=10 | 30 | 509.55 ops/s | [507.59 ops/s, 511.51 ops/s] | 511.27 ops/s | skewed
-array > toSorted + slice > n=10000 k=10 | 30 | 301.25 ops/s | [301.01 ops/s, 301.49 ops/s] | 301.42 ops/s | skewed
-iterable > polyfill .top > n=10000 k=10 | 30 | 1.92k ops/s | [1.91k ops/s, 1.93k ops/s] | 1.91k ops/s |
-iterable > iter-tools __takeSorted + toArray > n=10000 k=10 | 30 | 454.69 ops/s | [454.40 ops/s, 454.98 ops/s] | 455.01 ops/s | skewed
-iterable > toArray + sort + slice > n=10000 k=10 | 30 | 251.15 ops/s | [250.95 ops/s, 251.36 ops/s] | 251.19 ops/s | skewed
-array > polyfill .top > n=10000 k=100 | 30 | 2.64k ops/s | [2.62k ops/s, 2.65k ops/s] | 2.64k ops/s |
-array > iter-tools __takeSorted + toArray > n=10000 k=100 | 30 | 333.81 ops/s | [333.54 ops/s, 334.07 ops/s] | 333.91 ops/s |
-array > toSorted + slice > n=10000 k=100 | 30 | 301.28 ops/s | [301.12 ops/s, 301.45 ops/s] | 301.29 ops/s |
-iterable > polyfill .top > n=10000 k=100 | 30 | 1.64k ops/s | [1.63k ops/s, 1.65k ops/s] | 1.64k ops/s |
-iterable > iter-tools __takeSorted + toArray > n=10000 k=100 | 30 | 348.28 ops/s | [347.61 ops/s, 348.96 ops/s] | 348.89 ops/s | skewed
-iterable > toArray + sort + slice > n=10000 k=100 | 30 | 282.65 ops/s | [282.16 ops/s, 283.15 ops/s] | 282.89 ops/s | skewed
-array > polyfill .top > n=10000 k=1000 | 30 | 899.00 ops/s | [896.08 ops/s, 901.92 ops/s] | 899.56 ops/s | skewed
-array > iter-tools __takeSorted + toArray > n=10000 k=1000 | 30 | 266.31 ops/s | [266.10 ops/s, 266.53 ops/s] | 266.44 ops/s | skewed
-array > toSorted + slice > n=10000 k=1000 | 30 | 339.50 ops/s | [339.16 ops/s, 339.83 ops/s] | 339.66 ops/s |
-iterable > polyfill .top > n=10000 k=1000 | 30 | 766.87 ops/s | [762.99 ops/s, 770.75 ops/s] | 770.32 ops/s | skewed
-iterable > iter-tools __takeSorted + toArray > n=10000 k=1000 | 30 | 252.16 ops/s | [251.67 ops/s, 252.66 ops/s] | 252.66 ops/s | skewed
-iterable > toArray + sort + slice > n=10000 k=1000 | 30 | 282.30 ops/s | [281.81 ops/s, 282.79 ops/s] | 282.58 ops/s | skewed
-array > polyfill .top > n=10000 k=10000 | 30 | 271.77 ops/s | [271.38 ops/s, 272.17 ops/s] | 271.92 ops/s | skewed
-array > iter-tools __takeSorted + toArray > n=10000 k=10000 | 30 | 178.44 ops/s | [178.20 ops/s, 178.68 ops/s] | 178.63 ops/s | skewed
-array > toSorted + slice > n=10000 k=10000 | 30 | 337.92 ops/s | [337.38 ops/s, 338.45 ops/s] | 337.78 ops/s | skewed
-iterable > polyfill .top > n=10000 k=10000 | 30 | 261.00 ops/s | [260.69 ops/s, 261.30 ops/s] | 261.26 ops/s | skewed
-iterable > iter-tools __takeSorted + toArray > n=10000 k=10000 | 30 | 174.02 ops/s | [173.94 ops/s, 174.09 ops/s] | 174.02 ops/s |
-iterable > toArray + sort + slice > n=10000 k=10000 | 30 | 282.28 ops/s | [282.01 ops/s, 282.54 ops/s] | 282.43 ops/s | skewed
-array > polyfill .top > n=100000 k=1 | 30 | 414.23 ops/s | [412.80 ops/s, 415.65 ops/s] | 415.13 ops/s |
-array > iter-tools __takeSorted + toArray > n=100000 k=1 | 30 | 81.82 ops/s | [81.67 ops/s, 81.97 ops/s] | 81.87 ops/s | skewed
-array > toSorted + slice > n=100000 k=1 | 30 | 22.38 ops/s | [22.09 ops/s, 22.68 ops/s] | 22.40 ops/s |
-iterable > polyfill .top > n=100000 k=1 | 30 | 198.27 ops/s | [198.03 ops/s, 198.50 ops/s] | 198.36 ops/s |
-iterable > iter-tools __takeSorted + toArray > n=100000 k=1 | 30 | 68.53 ops/s | [68.43 ops/s, 68.62 ops/s] | 68.52 ops/s |
-iterable > toArray + sort + slice > n=100000 k=1 | 30 | 20.04 ops/s | [20.03 ops/s, 20.05 ops/s] | 20.05 ops/s |
-array > polyfill .top > n=100000 k=10 | 30 | 398.92 ops/s | [391.24 ops/s, 406.61 ops/s] | 412.15 ops/s | noisy
-array > iter-tools __takeSorted + toArray > n=100000 k=10 | 30 | 58.14 ops/s | [57.92 ops/s, 58.36 ops/s] | 58.21 ops/s | skewed
-array > toSorted + slice > n=100000 k=10 | 30 | 22.30 ops/s | [22.10 ops/s, 22.49 ops/s] | 22.40 ops/s | skewed
-iterable > polyfill .top > n=100000 k=10 | 30 | 198.50 ops/s | [198.27 ops/s, 198.72 ops/s] | 198.54 ops/s |
-iterable > iter-tools __takeSorted + toArray > n=100000 k=10 | 30 | 45.85 ops/s | [45.80 ops/s, 45.89 ops/s] | 45.86 ops/s | skewed
-iterable > toArray + sort + slice > n=100000 k=10 | 30 | 21.38 ops/s | [20.92 ops/s, 21.83 ops/s] | 22.43 ops/s | noisy
-array > polyfill .top > n=100000 k=100 | 30 | 394.65 ops/s | [393.58 ops/s, 395.72 ops/s] | 395.18 ops/s | skewed
-array > iter-tools __takeSorted + toArray > n=100000 k=100 | 30 | 38.11 ops/s | [38.07 ops/s, 38.15 ops/s] | 38.14 ops/s | skewed
-array > toSorted + slice > n=100000 k=100 | 30 | 24.93 ops/s | [24.71 ops/s, 25.15 ops/s] | 25.05 ops/s | skewed
-iterable > polyfill .top > n=100000 k=100 | 30 | 193.66 ops/s | [193.36 ops/s, 193.97 ops/s] | 193.93 ops/s | skewed
-iterable > iter-tools __takeSorted + toArray > n=100000 k=100 | 30 | 31.28 ops/s | [31.27 ops/s, 31.29 ops/s] | 31.28 ops/s | skewed
-iterable > toArray + sort + slice > n=100000 k=100 | 30 | 21.92 ops/s | [21.53 ops/s, 22.31 ops/s] | 22.48 ops/s | skewed
-array > polyfill .top > n=100000 k=1000 | 30 | 247.47 ops/s | [246.75 ops/s, 248.19 ops/s] | 247.79 ops/s | skewed
-array > iter-tools __takeSorted + toArray > n=100000 k=1000 | 30 | 27.51 ops/s | [27.49 ops/s, 27.53 ops/s] | 27.53 ops/s | skewed
-array > toSorted + slice > n=100000 k=1000 | 30 | 24.25 ops/s | [23.77 ops/s, 24.72 ops/s] | 25.03 ops/s | noisy
-iterable > polyfill .top > n=100000 k=1000 | 30 | 148.46 ops/s | [148.26 ops/s, 148.66 ops/s] | 148.49 ops/s | skewed
-iterable > iter-tools __takeSorted + toArray > n=100000 k=1000 | 30 | 23.00 ops/s | [22.98 ops/s, 23.02 ops/s] | 23.02 ops/s | skewed
-iterable > toArray + sort + slice > n=100000 k=1000 | 30 | 20.98 ops/s | [20.53 ops/s, 21.42 ops/s] | 20.07 ops/s | noisy
-array > polyfill .top > n=100000 k=10000 | 30 | 56.49 ops/s | [55.59 ops/s, 57.39 ops/s] | 55.26 ops/s | skewed
-array > iter-tools __takeSorted + toArray > n=100000 k=10000 | 30 | 17.77 ops/s | [17.66 ops/s, 17.89 ops/s] | 17.69 ops/s | skewed
-array > toSorted + slice > n=100000 k=10000 | 30 | 25.06 ops/s | [25.04 ops/s, 25.07 ops/s] | 25.06 ops/s |
-iterable > polyfill .top > n=100000 k=10000 | 30 | 49.63 ops/s | [49.54 ops/s, 49.72 ops/s] | 49.72 ops/s | skewed
-iterable > iter-tools __takeSorted + toArray > n=100000 k=10000 | 30 | 17.16 ops/s | [17.15 ops/s, 17.16 ops/s] | 17.16 ops/s | skewed
-iterable > toArray + sort + slice > n=100000 k=10000 | 30 | 22.45 ops/s | [22.44 ops/s, 22.47 ops/s] | 22.46 ops/s |
-array > polyfill .top > n=100000 k=100000 | 30 | 20.93 ops/s | [20.92 ops/s, 20.94 ops/s] | 20.92 ops/s |
-array > iter-tools __takeSorted + toArray > n=100000 k=100000 | 30 | 13.86 ops/s | [13.57 ops/s, 14.16 ops/s] | 13.28 ops/s | noisy
-array > toSorted + slice > n=100000 k=100000 | 30 | 22.62 ops/s | [22.16 ops/s, 23.09 ops/s] | 22.33 ops/s | noisy
-iterable > polyfill .top > n=100000 k=100000 | 30 | 18.15 ops/s | [18.08 ops/s, 18.21 ops/s] | 18.20 ops/s | skewed
-iterable > iter-tools __takeSorted + toArray > n=100000 k=100000 | 30 | 13.38 ops/s | [13.12 ops/s, 13.64 ops/s] | 12.99 ops/s | noisy, skewed
-iterable > toArray + sort + slice > n=100000 k=100000 | 30 | 19.99 ops/s | [19.98 ops/s, 19.99 ops/s] | 19.99 ops/s |
-array > polyfill .top > n=1000000 k=1 | 30 | 40.19 ops/s | [40.06 ops/s, 40.32 ops/s] | 40.02 ops/s |
-array > iter-tools __takeSorted + toArray > n=1000000 k=1 | 30 | 9.04 ops/s | [8.98 ops/s, 9.10 ops/s] | 9.11 ops/s |
-array > toSorted + slice > n=1000000 k=1 | 30 | 1.34 ops/s | [1.28 ops/s, 1.41 ops/s] | 1.27 ops/s | noisy
-iterable > polyfill .top > n=1000000 k=1 | 30 | 19.61 ops/s | [19.55 ops/s, 19.67 ops/s] | 19.67 ops/s | skewed
-iterable > iter-tools __takeSorted + toArray > n=1000000 k=1 | 30 | 7.76 ops/s | [7.75 ops/s, 7.77 ops/s] | 7.76 ops/s | skewed
-iterable > toArray + sort + slice > n=1000000 k=1 | 30 | 1.51 ops/s | [1.51 ops/s, 1.51 ops/s] | 1.52 ops/s | skewed
-array > polyfill .top > n=1000000 k=10 | 30 | 35.99 ops/s | [35.88 ops/s, 36.10 ops/s] | 35.87 ops/s |
-array > iter-tools __takeSorted + toArray > n=1000000 k=10 | 30 | 5.68 ops/s | [5.60 ops/s, 5.76 ops/s] | 5.76 ops/s | skewed
-array > toSorted + slice > n=1000000 k=10 | 30 | 1.35 ops/s | [1.28 ops/s, 1.41 ops/s] | 1.27 ops/s | noisy
-iterable > polyfill .top > n=1000000 k=10 | 30 | 19.63 ops/s | [19.60 ops/s, 19.65 ops/s] | 19.65 ops/s | skewed
-iterable > iter-tools __takeSorted + toArray > n=1000000 k=10 | 30 | 4.98 ops/s | [4.88 ops/s, 5.08 ops/s] | 5.16 ops/s | noisy
-iterable > toArray + sort + slice > n=1000000 k=10 | 30 | 1.51 ops/s | [1.50 ops/s, 1.51 ops/s] | 1.51 ops/s | skewed
-array > polyfill .top > n=1000000 k=100 | 30 | 35.64 ops/s | [35.53 ops/s, 35.75 ops/s] | 35.54 ops/s |
-array > iter-tools __takeSorted + toArray > n=1000000 k=100 | 30 | 3.68 ops/s | [3.61 ops/s, 3.75 ops/s] | 3.78 ops/s | skewed
-array > toSorted + slice > n=1000000 k=100 | 30 | 1.35 ops/s | [1.29 ops/s, 1.42 ops/s] | 1.35 ops/s | noisy
-iterable > polyfill .top > n=1000000 k=100 | 30 | 19.57 ops/s | [19.53 ops/s, 19.61 ops/s] | 19.61 ops/s | skewed
-iterable > iter-tools __takeSorted + toArray > n=1000000 k=100 | 30 | 3.44 ops/s | [3.38 ops/s, 3.50 ops/s] | 3.51 ops/s | skewed
-iterable > toArray + sort + slice > n=1000000 k=100 | 30 | 1.51 ops/s | [1.50 ops/s, 1.51 ops/s] | 1.51 ops/s | skewed
-array > polyfill .top > n=1000000 k=1000 | 30 | 32.49 ops/s | [32.38 ops/s, 32.60 ops/s] | 32.46 ops/s |
-array > iter-tools __takeSorted + toArray > n=1000000 k=1000 | 30 | 2.76 ops/s | [2.75 ops/s, 2.76 ops/s] | 2.76 ops/s |
-array > toSorted + slice > n=1000000 k=1000 | 30 | 1.35 ops/s | [1.29 ops/s, 1.41 ops/s] | 1.30 ops/s | noisy
-iterable > polyfill .top > n=1000000 k=1000 | 30 | 18.58 ops/s | [18.54 ops/s, 18.63 ops/s] | 18.64 ops/s |
-iterable > iter-tools __takeSorted + toArray > n=1000000 k=1000 | 30 | 2.51 ops/s | [2.45 ops/s, 2.56 ops/s] | 2.62 ops/s | noisy
-iterable > toArray + sort + slice > n=1000000 k=1000 | 30 | 1.51 ops/s | [1.51 ops/s, 1.51 ops/s] | 1.51 ops/s | skewed
-array > polyfill .top > n=1000000 k=10000 | 30 | 16.24 ops/s | [16.15 ops/s, 16.33 ops/s] | 16.19 ops/s |
-array > iter-tools __takeSorted + toArray > n=1000000 k=10000 | 30 | 1.92 ops/s | [1.88 ops/s, 1.95 ops/s] | 1.97 ops/s |
-array > toSorted + slice > n=1000000 k=10000 | 30 | 1.34 ops/s | [1.28 ops/s, 1.40 ops/s] | 1.27 ops/s | noisy
-iterable > polyfill .top > n=1000000 k=10000 | 30 | 12.10 ops/s | [12.05 ops/s, 12.16 ops/s] | 12.08 ops/s |
-iterable > iter-tools __takeSorted + toArray > n=1000000 k=10000 | 30 | 1.85 ops/s | [1.82 ops/s, 1.89 ops/s] | 1.92 ops/s | noisy
-iterable > toArray + sort + slice > n=1000000 k=10000 | 30 | 1.51 ops/s | [1.51 ops/s, 1.51 ops/s] | 1.51 ops/s | skewed
-array > polyfill .top > n=1000000 k=100000 | 30 | 2.84 ops/s | [2.83 ops/s, 2.85 ops/s] | 2.84 ops/s | skewed
-array > iter-tools __takeSorted + toArray > n=1000000 k=100000 | 30 | 1.45 ops/s | [1.45 ops/s, 1.45 ops/s] | 1.45 ops/s |
-array > toSorted + slice > n=1000000 k=100000 | 30 | 1.34 ops/s | [1.28 ops/s, 1.41 ops/s] | 1.32 ops/s | noisy
-iterable > polyfill .top > n=1000000 k=100000 | 30 | 2.68 ops/s | [2.67 ops/s, 2.69 ops/s] | 2.68 ops/s | skewed
-iterable > iter-tools __takeSorted + toArray > n=1000000 k=100000 | 30 | 1.44 ops/s | [1.42 ops/s, 1.45 ops/s] | 1.43 ops/s |
-iterable > toArray + sort + slice > n=1000000 k=100000 | 30 | 1.49 ops/s | [1.48 ops/s, 1.49 ops/s] | 1.49 ops/s | skewed
-array > polyfill .top > n=1000000 k=1000000 | 30 | 1.25 ops/s | [1.24 ops/s, 1.26 ops/s] | 1.26 ops/s |
-array > iter-tools __takeSorted + toArray > n=1000000 k=1000000 | 30 | 1.03 ops/s | [1.03 ops/s, 1.04 ops/s] | 1.04 ops/s |
-array > toSorted + slice > n=1000000 k=1000000 | 30 | 1.20 ops/s | [1.18 ops/s, 1.22 ops/s] | 1.21 ops/s |
-iterable > polyfill .top > n=1000000 k=1000000 | 30 | 1.32 ops/s | [1.32 ops/s, 1.32 ops/s] | 1.32 ops/s |
-iterable > iter-tools __takeSorted + toArray > n=1000000 k=1000000 | 30 | 1.01 ops/s | [1.01 ops/s, 1.02 ops/s] | 1.01 ops/s | skewed
-iterable > toArray + sort + slice > n=1000000 k=1000000 | 30 | 1.44 ops/s | [1.43 ops/s, 1.45 ops/s] | 1.43 ops/s | skewed
+array > polyfill .topStrict > n=10 k=1 | 30 | 225.32k ops/s | [212.45k ops/s, 238.20k ops/s] | 234.77k ops/s | noisy, skewed
+array > polyfill .top > n=10 k=1 | 30 | 217.81k ops/s | [213.08k ops/s, 222.55k ops/s] | 217.02k ops/s | noisy, skewed
+array > iter-tools __takeSorted + toArray > n=10 k=1 | 30 | 31.00k ops/s | [29.48k ops/s, 32.51k ops/s] | 32.27k ops/s | noisy, skewed
+array > toSorted + slice > n=10 k=1 | 30 | 188.01k ops/s | [186.55k ops/s, 189.47k ops/s] | 188.13k ops/s |
+iterable > polyfill .topStrict > n=10 k=1 | 30 | 162.22k ops/s | [146.08k ops/s, 178.37k ops/s] | 171.56k ops/s | noisy, skewed
+iterable > polyfill .top > n=10 k=1 | 30 | 214.64k ops/s | [204.61k ops/s, 224.68k ops/s] | 220.09k ops/s | noisy, skewed
+iterable > iter-tools __takeSorted + toArray > n=10 k=1 | 30 | 42.54k ops/s | [39.44k ops/s, 45.64k ops/s] | 47.38k ops/s | noisy, skewed
+iterable > toArray + sort + slice > n=10 k=1 | 30 | 215.47k ops/s | [212.49k ops/s, 218.45k ops/s] | 214.64k ops/s | skewed
+async iterable > polyfill .asyncTopStrict > n=10 k=1 | 30 | 78.45k ops/s | [77.37k ops/s, 79.53k ops/s] | 78.02k ops/s | skewed
+async iterable > polyfill .asyncTop > n=10 k=1 | 30 | 41.19k ops/s | [39.86k ops/s, 42.51k ops/s] | 41.61k ops/s | noisy, skewed
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=10 k=1 | 30 | 15.16k ops/s | [13.79k ops/s, 16.54k ops/s] | 13.93k ops/s | noisy
+async iterable > Array.fromAsync + sort + slice > n=10 k=1 | 30 | 63.29k ops/s | [61.06k ops/s, 65.52k ops/s] | 64.23k ops/s | noisy, skewed
+typedarray > polyfill .topStrict > n=10 k=1 | 30 | 169.73k ops/s | [161.07k ops/s, 178.39k ops/s] | 176.41k ops/s | noisy, skewed
+typedarray > polyfill .top > n=10 k=1 | 30 | 160.20k ops/s | [154.95k ops/s, 165.45k ops/s] | 161.88k ops/s | noisy, skewed
+typedarray > iter-tools __takeSorted + toArray > n=10 k=1 | 30 | 40.27k ops/s | [37.65k ops/s, 42.90k ops/s] | 43.43k ops/s | noisy, skewed
+typedarray > toSorted + slice > n=10 k=1 | 30 | 104.36k ops/s | [101.74k ops/s, 106.98k ops/s] | 103.77k ops/s | noisy, skewed
+array > polyfill .topStrict > n=10 k=10 | 30 | 115.47k ops/s | [110.39k ops/s, 120.56k ops/s] | 116.76k ops/s | noisy
+array > polyfill .top > n=10 k=10 | 30 | 138.76k ops/s | [130.11k ops/s, 147.42k ops/s] | 142.19k ops/s | noisy, skewed
+array > iter-tools __takeSorted + toArray > n=10 k=10 | 30 | 29.26k ops/s | [27.02k ops/s, 31.50k ops/s] | 29.32k ops/s | noisy
+array > toSorted + slice > n=10 k=10 | 30 | 184.24k ops/s | [176.18k ops/s, 192.31k ops/s] | 188.04k ops/s | noisy, skewed
+iterable > polyfill .topStrict > n=10 k=10 | 30 | 147.14k ops/s | [126.76k ops/s, 167.51k ops/s] | 143.64k ops/s | noisy
+iterable > polyfill .top > n=10 k=10 | 30 | 207.50k ops/s | [174.75k ops/s, 240.25k ops/s] | 162.76k ops/s | noisy
+iterable > iter-tools __takeSorted + toArray > n=10 k=10 | 30 | 33.75k ops/s | [30.70k ops/s, 36.80k ops/s] | 33.57k ops/s | noisy
+iterable > toArray + sort + slice > n=10 k=10 | 30 | 218.77k ops/s | [210.00k ops/s, 227.55k ops/s] | 215.43k ops/s | noisy, skewed
+async iterable > polyfill .asyncTopStrict > n=10 k=10 | 30 | 67.42k ops/s | [66.98k ops/s, 67.85k ops/s] | 67.38k ops/s |
+async iterable > polyfill .asyncTop > n=10 k=10 | 30 | 43.45k ops/s | [40.16k ops/s, 46.74k ops/s] | 46.01k ops/s | noisy, skewed
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=10 k=10 | 30 | 16.06k ops/s | [14.86k ops/s, 17.27k ops/s] | 15.46k ops/s | noisy
+async iterable > Array.fromAsync + sort + slice > n=10 k=10 | 30 | 69.05k ops/s | [68.02k ops/s, 70.07k ops/s] | 69.60k ops/s | skewed
+typedarray > polyfill .topStrict > n=10 k=10 | 30 | 137.84k ops/s | [133.44k ops/s, 142.25k ops/s] | 136.27k ops/s | noisy, skewed
+typedarray > polyfill .top > n=10 k=10 | 30 | 176.18k ops/s | [171.17k ops/s, 181.20k ops/s] | 175.76k ops/s | noisy, skewed
+typedarray > iter-tools __takeSorted + toArray > n=10 k=10 | 30 | 28.07k ops/s | [26.19k ops/s, 29.94k ops/s] | 29.31k ops/s | noisy
+typedarray > toSorted + slice > n=10 k=10 | 30 | 83.02k ops/s | [81.24k ops/s, 84.79k ops/s] | 83.18k ops/s | noisy
+array > polyfill .topStrict > n=100 k=1 | 30 | 158.72k ops/s | [147.83k ops/s, 169.61k ops/s] | 163.99k ops/s | noisy, skewed
+array > polyfill .top > n=100 k=1 | 30 | 157.79k ops/s | [147.49k ops/s, 168.10k ops/s] | 164.07k ops/s | noisy, skewed
+array > iter-tools __takeSorted + toArray > n=100 k=1 | 30 | 12.61k ops/s | [11.92k ops/s, 13.30k ops/s] | 13.18k ops/s | noisy, skewed
+array > toSorted + slice > n=100 k=1 | 30 | 33.37k ops/s | [31.99k ops/s, 34.74k ops/s] | 34.56k ops/s | noisy, skewed
+iterable > polyfill .topStrict > n=100 k=1 | 30 | 69.42k ops/s | [66.68k ops/s, 72.16k ops/s] | 71.29k ops/s | noisy, skewed
+iterable > polyfill .top > n=100 k=1 | 30 | 121.02k ops/s | [116.22k ops/s, 125.83k ops/s] | 123.54k ops/s | noisy, skewed
+iterable > iter-tools __takeSorted + toArray > n=100 k=1 | 30 | 14.12k ops/s | [13.68k ops/s, 14.55k ops/s] | 14.59k ops/s | noisy, skewed
+iterable > toArray + sort + slice > n=100 k=1 | 30 | 35.18k ops/s | [33.98k ops/s, 36.37k ops/s] | 36.08k ops/s | noisy, skewed
+async iterable > polyfill .asyncTopStrict > n=100 k=1 | 30 | 11.45k ops/s | [10.82k ops/s, 12.07k ops/s] | 11.52k ops/s | noisy, skewed
+async iterable > polyfill .asyncTop > n=100 k=1 | 30 | 28.43k ops/s | [26.05k ops/s, 30.81k ops/s] | 24.51k ops/s | noisy
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=100 k=1 | 30 | 5.24k ops/s | [4.25k ops/s, 6.23k ops/s] | 5.60k ops/s | noisy
+async iterable > Array.fromAsync + sort + slice > n=100 k=1 | 30 | 9.64k ops/s | [9.12k ops/s, 10.16k ops/s] | 9.82k ops/s | noisy, skewed
+typedarray > polyfill .topStrict > n=100 k=1 | 30 | 135.74k ops/s | [134.02k ops/s, 137.46k ops/s] | 134.05k ops/s |
+typedarray > polyfill .top > n=100 k=1 | 30 | 124.15k ops/s | [112.77k ops/s, 135.53k ops/s] | 135.24k ops/s | noisy, skewed
+typedarray > iter-tools __takeSorted + toArray > n=100 k=1 | 30 | 22.07k ops/s | [20.38k ops/s, 23.77k ops/s] | 20.76k ops/s | noisy
+typedarray > toSorted + slice > n=100 k=1 | 30 | 28.99k ops/s | [28.52k ops/s, 29.45k ops/s] | 29.33k ops/s | skewed
+array > polyfill .topStrict > n=100 k=10 | 30 | 60.79k ops/s | [53.37k ops/s, 68.21k ops/s] | 74.18k ops/s | noisy
+array > polyfill .top > n=100 k=10 | 30 | 29.81k ops/s | [27.10k ops/s, 32.51k ops/s] | 33.32k ops/s | noisy, skewed
+array > iter-tools __takeSorted + toArray > n=100 k=10 | 30 | 16.98k ops/s | [15.64k ops/s, 18.32k ops/s] | 17.63k ops/s | noisy
+array > toSorted + slice > n=100 k=10 | 30 | 24.80k ops/s | [24.32k ops/s, 25.28k ops/s] | 25.34k ops/s | noisy, skewed
+iterable > polyfill .topStrict > n=100 k=10 | 30 | 62.66k ops/s | [60.22k ops/s, 65.09k ops/s] | 64.67k ops/s | noisy, skewed
+iterable > polyfill .top > n=100 k=10 | 30 | 25.35k ops/s | [24.60k ops/s, 26.09k ops/s] | 26.53k ops/s | noisy
+iterable > iter-tools __takeSorted + toArray > n=100 k=10 | 30 | 16.66k ops/s | [15.30k ops/s, 18.01k ops/s] | 15.97k ops/s | noisy
+iterable > toArray + sort + slice > n=100 k=10 | 30 | 20.87k ops/s | [19.16k ops/s, 22.57k ops/s] | 22.42k ops/s | noisy, skewed
+async iterable > polyfill .asyncTopStrict > n=100 k=10 | 30 | 23.25k ops/s | [21.41k ops/s, 25.10k ops/s] | 23.57k ops/s | noisy
+async iterable > polyfill .asyncTop > n=100 k=10 | 30 | 10.21k ops/s | [9.43k ops/s, 10.98k ops/s] | 10.60k ops/s | noisy, skewed
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=100 k=10 | 30 | 7.33k ops/s | [7.02k ops/s, 7.63k ops/s] | 7.48k ops/s | noisy, skewed
+async iterable > Array.fromAsync + sort + slice > n=100 k=10 | 30 | 10.03k ops/s | [9.85k ops/s, 10.22k ops/s] | 9.94k ops/s |
+typedarray > polyfill .topStrict > n=100 k=10 | 30 | 39.89k ops/s | [34.01k ops/s, 45.78k ops/s] | 32.05k ops/s | noisy, skewed
+typedarray > polyfill .top > n=100 k=10 | 30 | 29.68k ops/s | [27.76k ops/s, 31.60k ops/s] | 32.33k ops/s | noisy, skewed
+typedarray > iter-tools __takeSorted + toArray > n=100 k=10 | 30 | 19.34k ops/s | [18.12k ops/s, 20.56k ops/s] | 18.71k ops/s | noisy
+typedarray > toSorted + slice > n=100 k=10 | 30 | 27.92k ops/s | [25.87k ops/s, 29.96k ops/s] | 28.15k ops/s | noisy, skewed
+array > polyfill .topStrict > n=100 k=100 | 30 | 12.54k ops/s | [11.85k ops/s, 13.23k ops/s] | 13.23k ops/s | noisy, skewed
+array > polyfill .top > n=100 k=100 | 30 | 48.60k ops/s | [38.95k ops/s, 58.26k ops/s] | 26.24k ops/s | noisy
+array > iter-tools __takeSorted + toArray > n=100 k=100 | 30 | 6.38k ops/s | [4.66k ops/s, 8.10k ops/s] | 4.74k ops/s | noisy
+array > toSorted + slice > n=100 k=100 | 30 | 25.08k ops/s | [24.57k ops/s, 25.59k ops/s] | 25.62k ops/s | noisy, skewed
+iterable > polyfill .topStrict > n=100 k=100 | 30 | 24.50k ops/s | [21.95k ops/s, 27.05k ops/s] | 29.10k ops/s | noisy
+iterable > polyfill .top > n=100 k=100 | 30 | 20.42k ops/s | [19.20k ops/s, 21.65k ops/s] | 20.73k ops/s | noisy, skewed
+iterable > iter-tools __takeSorted + toArray > n=100 k=100 | 30 | 12.46k ops/s | [11.48k ops/s, 13.45k ops/s] | 14.01k ops/s | noisy
+iterable > toArray + sort + slice > n=100 k=100 | 30 | 21.53k ops/s | [21.06k ops/s, 22.00k ops/s] | 22.16k ops/s | noisy, skewed
+async iterable > polyfill .asyncTopStrict > n=100 k=100 | 30 | 16.86k ops/s | [15.74k ops/s, 17.98k ops/s] | 18.50k ops/s | noisy
+async iterable > polyfill .asyncTop > n=100 k=100 | 30 | 9.93k ops/s | [9.74k ops/s, 10.13k ops/s] | 9.77k ops/s | noisy
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=100 k=100 | 30 | 5.42k ops/s | [5.34k ops/s, 5.51k ops/s] | 5.46k ops/s | skewed
+async iterable > Array.fromAsync + sort + slice > n=100 k=100 | 30 | 9.73k ops/s | [8.74k ops/s, 10.72k ops/s] | 10.61k ops/s | noisy, skewed
+typedarray > polyfill .topStrict > n=100 k=100 | 30 | 23.43k ops/s | [20.75k ops/s, 26.10k ops/s] | 17.71k ops/s | noisy
+typedarray > polyfill .top > n=100 k=100 | 30 | 17.77k ops/s | [14.53k ops/s, 21.01k ops/s] | 21.21k ops/s | noisy
+typedarray > iter-tools __takeSorted + toArray > n=100 k=100 | 30 | 13.84k ops/s | [12.70k ops/s, 14.97k ops/s] | 15.02k ops/s | noisy, skewed
+typedarray > toSorted + slice > n=100 k=100 | 30 | 23.78k ops/s | [23.23k ops/s, 24.34k ops/s] | 24.43k ops/s | noisy, skewed
+array > polyfill .topStrict > n=1000 k=1 | 30 | 22.29k ops/s | [21.79k ops/s, 22.79k ops/s] | 22.91k ops/s | noisy, skewed
+array > polyfill .top > n=1000 k=1 | 30 | 29.31k ops/s | [27.47k ops/s, 31.16k ops/s] | 28.03k ops/s | noisy, skewed
+array > iter-tools __takeSorted + toArray > n=1000 k=1 | 30 | 5.59k ops/s | [5.39k ops/s, 5.79k ops/s] | 5.44k ops/s | noisy
+array > toSorted + slice > n=1000 k=1 | 30 | 2.69k ops/s | [2.54k ops/s, 2.85k ops/s] | 2.93k ops/s | noisy
+iterable > polyfill .topStrict > n=1000 k=1 | 30 | 12.37k ops/s | [12.15k ops/s, 12.59k ops/s] | 12.25k ops/s |
+iterable > polyfill .top > n=1000 k=1 | 30 | 18.79k ops/s | [18.49k ops/s, 19.09k ops/s] | 19.01k ops/s | skewed
+iterable > iter-tools __takeSorted + toArray > n=1000 k=1 | 30 | 4.15k ops/s | [3.57k ops/s, 4.74k ops/s] | 3.86k ops/s | noisy
+iterable > toArray + sort + slice > n=1000 k=1 | 30 | 2.64k ops/s | [2.42k ops/s, 2.85k ops/s] | 2.97k ops/s | noisy
+async iterable > polyfill .asyncTopStrict > n=1000 k=1 | 30 | 3.67k ops/s | [3.19k ops/s, 4.16k ops/s] | 4.50k ops/s | noisy
+async iterable > polyfill .asyncTop > n=1000 k=1 | 30 | 3.52k ops/s | [3.00k ops/s, 4.04k ops/s] | 4.49k ops/s | noisy
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=1000 k=1 | 30 | 1.31k ops/s | [1.24k ops/s, 1.38k ops/s] | 1.37k ops/s | noisy, skewed
+async iterable > Array.fromAsync + sort + slice > n=1000 k=1 | 30 | 2.02k ops/s | [1.96k ops/s, 2.08k ops/s] | 2.09k ops/s | noisy, skewed
+typedarray > polyfill .topStrict > n=1000 k=1 | 30 | 27.30k ops/s | [26.80k ops/s, 27.79k ops/s] | 27.63k ops/s | skewed
+typedarray > polyfill .top > n=1000 k=1 | 30 | 27.81k ops/s | [27.39k ops/s, 28.22k ops/s] | 28.05k ops/s | skewed
+typedarray > iter-tools __takeSorted + toArray > n=1000 k=1 | 30 | 6.10k ops/s | [6.05k ops/s, 6.16k ops/s] | 6.16k ops/s | skewed
+typedarray > toSorted + slice > n=1000 k=1 | 30 | 4.73k ops/s | [4.70k ops/s, 4.76k ops/s] | 4.77k ops/s | skewed
+array > polyfill .topStrict > n=1000 k=10 | 30 | 15.89k ops/s | [14.40k ops/s, 17.38k ops/s] | 17.00k ops/s | noisy, skewed
+array > polyfill .top > n=1000 k=10 | 30 | 30.49k ops/s | [29.68k ops/s, 31.30k ops/s] | 31.18k ops/s | noisy, skewed
+array > iter-tools __takeSorted + toArray > n=1000 k=10 | 30 | 3.77k ops/s | [3.68k ops/s, 3.85k ops/s] | 3.80k ops/s | noisy
+array > toSorted + slice > n=1000 k=10 | 30 | 2.69k ops/s | [2.54k ops/s, 2.85k ops/s] | 2.95k ops/s | noisy
+iterable > polyfill .topStrict > n=1000 k=10 | 30 | 16.63k ops/s | [16.42k ops/s, 16.84k ops/s] | 16.90k ops/s | skewed
+iterable > polyfill .top > n=1000 k=10 | 30 | 11.38k ops/s | [10.67k ops/s, 12.09k ops/s] | 11.68k ops/s | noisy, skewed
+iterable > iter-tools __takeSorted + toArray > n=1000 k=10 | 30 | 3.81k ops/s | [3.77k ops/s, 3.85k ops/s] | 3.86k ops/s |
+iterable > toArray + sort + slice > n=1000 k=10 | 30 | 2.71k ops/s | [2.51k ops/s, 2.91k ops/s] | 3.00k ops/s | noisy, skewed
+async iterable > polyfill .asyncTopStrict > n=1000 k=10 | 30 | 3.67k ops/s | [3.08k ops/s, 4.26k ops/s] | 4.77k ops/s | noisy
+async iterable > polyfill .asyncTop > n=1000 k=10 | 30 | 3.96k ops/s | [3.41k ops/s, 4.52k ops/s] | 4.95k ops/s | noisy
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=1000 k=10 | 30 | 1.17k ops/s | [1.12k ops/s, 1.23k ops/s] | 1.22k ops/s | noisy, skewed
+async iterable > Array.fromAsync + sort + slice > n=1000 k=10 | 30 | 2.03k ops/s | [1.97k ops/s, 2.09k ops/s] | 2.09k ops/s | noisy, skewed
+typedarray > polyfill .topStrict > n=1000 k=10 | 30 | 23.68k ops/s | [23.50k ops/s, 23.87k ops/s] | 23.84k ops/s | skewed
+typedarray > polyfill .top > n=1000 k=10 | 30 | 26.03k ops/s | [25.70k ops/s, 26.37k ops/s] | 26.39k ops/s | skewed
+typedarray > iter-tools __takeSorted + toArray > n=1000 k=10 | 30 | 4.06k ops/s | [4.03k ops/s, 4.09k ops/s] | 4.10k ops/s | skewed
+typedarray > toSorted + slice > n=1000 k=10 | 30 | 4.73k ops/s | [4.70k ops/s, 4.75k ops/s] | 4.76k ops/s | skewed
+array > polyfill .topStrict > n=1000 k=100 | 30 | 6.42k ops/s | [5.20k ops/s, 7.64k ops/s] | 4.13k ops/s | noisy
+array > polyfill .top > n=1000 k=100 | 30 | 17.73k ops/s | [17.45k ops/s, 18.02k ops/s] | 18.00k ops/s | skewed
+array > iter-tools __takeSorted + toArray > n=1000 k=100 | 30 | 2.68k ops/s | [2.67k ops/s, 2.69k ops/s] | 2.69k ops/s | skewed
+array > toSorted + slice > n=1000 k=100 | 30 | 2.94k ops/s | [2.93k ops/s, 2.96k ops/s] | 2.96k ops/s |
+iterable > polyfill .topStrict > n=1000 k=100 | 30 | 8.64k ops/s | [8.54k ops/s, 8.74k ops/s] | 8.73k ops/s | skewed
+iterable > polyfill .top > n=1000 k=100 | 30 | 8.61k ops/s | [8.18k ops/s, 9.03k ops/s] | 8.87k ops/s | noisy, skewed
+iterable > iter-tools __takeSorted + toArray > n=1000 k=100 | 30 | 2.57k ops/s | [2.55k ops/s, 2.58k ops/s] | 2.58k ops/s |
+iterable > toArray + sort + slice > n=1000 k=100 | 30 | 2.35k ops/s | [2.11k ops/s, 2.60k ops/s] | 1.86k ops/s | noisy
+async iterable > polyfill .asyncTopStrict > n=1000 k=100 | 30 | 3.21k ops/s | [2.84k ops/s, 3.58k ops/s] | 3.73k ops/s | noisy, skewed
+async iterable > polyfill .asyncTop > n=1000 k=100 | 30 | 3.48k ops/s | [3.01k ops/s, 3.95k ops/s] | 4.27k ops/s | noisy
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=1000 k=100 | 30 | 998.25 ops/s | [972.61 ops/s, 1.02k ops/s] | 988.70 ops/s | noisy
+async iterable > Array.fromAsync + sort + slice > n=1000 k=100 | 30 | 2.10k ops/s | [2.10k ops/s, 2.11k ops/s] | 2.10k ops/s |
+typedarray > polyfill .topStrict > n=1000 k=100 | 30 | 10.20k ops/s | [10.10k ops/s, 10.31k ops/s] | 10.17k ops/s |
+typedarray > polyfill .top > n=1000 k=100 | 30 | 15.93k ops/s | [15.72k ops/s, 16.14k ops/s] | 16.05k ops/s | skewed
+typedarray > iter-tools __takeSorted + toArray > n=1000 k=100 | 30 | 2.66k ops/s | [2.65k ops/s, 2.68k ops/s] | 2.67k ops/s |
+typedarray > toSorted + slice > n=1000 k=100 | 30 | 4.61k ops/s | [4.58k ops/s, 4.64k ops/s] | 4.64k ops/s | skewed
+array > polyfill .topStrict > n=1000 k=1000 | 30 | 3.14k ops/s | [3.13k ops/s, 3.15k ops/s] | 3.16k ops/s |
+array > polyfill .top > n=1000 k=1000 | 30 | 18.33k ops/s | [18.05k ops/s, 18.60k ops/s] | 18.53k ops/s |
+array > iter-tools __takeSorted + toArray > n=1000 k=1000 | 30 | 1.75k ops/s | [1.73k ops/s, 1.76k ops/s] | 1.75k ops/s | skewed
+array > toSorted + slice > n=1000 k=1000 | 30 | 2.94k ops/s | [2.93k ops/s, 2.95k ops/s] | 2.96k ops/s |
+iterable > polyfill .topStrict > n=1000 k=1000 | 30 | 2.51k ops/s | [2.31k ops/s, 2.72k ops/s] | 2.85k ops/s | noisy
+iterable > polyfill .top > n=1000 k=1000 | 30 | 12.55k ops/s | [12.34k ops/s, 12.76k ops/s] | 12.77k ops/s | skewed
+iterable > iter-tools __takeSorted + toArray > n=1000 k=1000 | 30 | 1.67k ops/s | [1.66k ops/s, 1.68k ops/s] | 1.67k ops/s |
+iterable > toArray + sort + slice > n=1000 k=1000 | 30 | 2.74k ops/s | [2.55k ops/s, 2.93k ops/s] | 3.01k ops/s | noisy, skewed
+async iterable > polyfill .asyncTopStrict > n=1000 k=1000 | 30 | 1.90k ops/s | [1.78k ops/s, 2.01k ops/s] | 2.02k ops/s | noisy, skewed
+async iterable > polyfill .asyncTop > n=1000 k=1000 | 30 | 2.99k ops/s | [2.48k ops/s, 3.51k ops/s] | 1.86k ops/s | noisy
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=1000 k=1000 | 30 | 661.36 ops/s | [645.32 ops/s, 677.39 ops/s] | 668.67 ops/s | noisy, skewed
+async iterable > Array.fromAsync + sort + slice > n=1000 k=1000 | 30 | 2.10k ops/s | [2.09k ops/s, 2.11k ops/s] | 2.10k ops/s |
+typedarray > polyfill .topStrict > n=1000 k=1000 | 30 | 3.09k ops/s | [3.07k ops/s, 3.10k ops/s] | 3.09k ops/s |
+typedarray > polyfill .top > n=1000 k=1000 | 30 | 16.30k ops/s | [15.98k ops/s, 16.63k ops/s] | 16.62k ops/s | noisy, skewed
+typedarray > iter-tools __takeSorted + toArray > n=1000 k=1000 | 30 | 1.73k ops/s | [1.71k ops/s, 1.74k ops/s] | 1.73k ops/s | skewed
+typedarray > toSorted + slice > n=1000 k=1000 | 30 | 3.81k ops/s | [3.79k ops/s, 3.83k ops/s] | 3.84k ops/s |
+array > polyfill .topStrict > n=10000 k=1 | 30 | 3.38k ops/s | [3.36k ops/s, 3.39k ops/s] | 3.40k ops/s |
+array > polyfill .top > n=10000 k=1 | 30 | 3.66k ops/s | [3.64k ops/s, 3.68k ops/s] | 3.68k ops/s | skewed
+array > iter-tools __takeSorted + toArray > n=10000 k=1 | 30 | 760.71 ops/s | [758.30 ops/s, 763.11 ops/s] | 761.36 ops/s | skewed
+array > toSorted + slice > n=10000 k=1 | 30 | 246.67 ops/s | [246.59 ops/s, 246.74 ops/s] | 246.72 ops/s |
+iterable > polyfill .topStrict > n=10000 k=1 | 30 | 1.96k ops/s | [1.96k ops/s, 1.97k ops/s] | 1.97k ops/s |
+iterable > polyfill .top > n=10000 k=1 | 30 | 1.97k ops/s | [1.96k ops/s, 1.98k ops/s] | 1.97k ops/s |
+iterable > iter-tools __takeSorted + toArray > n=10000 k=1 | 30 | 742.09 ops/s | [740.59 ops/s, 743.60 ops/s] | 743.52 ops/s | skewed
+iterable > toArray + sort + slice > n=10000 k=1 | 30 | 259.65 ops/s | [254.30 ops/s, 264.99 ops/s] | 250.44 ops/s | noisy
+async iterable > polyfill .asyncTopStrict > n=10000 k=1 | 30 | 544.07 ops/s | [541.65 ops/s, 546.49 ops/s] | 544.79 ops/s |
+async iterable > polyfill .asyncTop > n=10000 k=1 | 30 | 541.45 ops/s | [539.59 ops/s, 543.32 ops/s] | 542.75 ops/s |
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=10000 k=1 | 30 | 155.16 ops/s | [154.83 ops/s, 155.50 ops/s] | 154.93 ops/s |
+async iterable > Array.fromAsync + sort + slice > n=10000 k=1 | 30 | 188.55 ops/s | [188.37 ops/s, 188.73 ops/s] | 188.55 ops/s |
+typedarray > polyfill .topStrict > n=10000 k=1 | 30 | 2.97k ops/s | [2.96k ops/s, 2.99k ops/s] | 3.00k ops/s |
+typedarray > polyfill .top > n=10000 k=1 | 30 | 2.98k ops/s | [2.96k ops/s, 3.01k ops/s] | 3.01k ops/s |
+typedarray > iter-tools __takeSorted + toArray > n=10000 k=1 | 30 | 726.07 ops/s | [725.00 ops/s, 727.14 ops/s] | 726.49 ops/s | skewed
+typedarray > toSorted + slice > n=10000 k=1 | 30 | 394.75 ops/s | [394.41 ops/s, 395.08 ops/s] | 394.83 ops/s | skewed
+array > polyfill .topStrict > n=10000 k=10 | 30 | 3.28k ops/s | [3.26k ops/s, 3.29k ops/s] | 3.30k ops/s |
+array > polyfill .top > n=10000 k=10 | 30 | 3.60k ops/s | [3.57k ops/s, 3.63k ops/s] | 3.64k ops/s | skewed
+array > iter-tools __takeSorted + toArray > n=10000 k=10 | 30 | 475.46 ops/s | [474.52 ops/s, 476.40 ops/s] | 475.56 ops/s |
+array > toSorted + slice > n=10000 k=10 | 30 | 246.58 ops/s | [246.52 ops/s, 246.65 ops/s] | 246.58 ops/s |
+iterable > polyfill .topStrict > n=10000 k=10 | 30 | 1.94k ops/s | [1.93k ops/s, 1.94k ops/s] | 1.94k ops/s |
+iterable > polyfill .top > n=10000 k=10 | 30 | 1.92k ops/s | [1.87k ops/s, 1.97k ops/s] | 1.96k ops/s | noisy, skewed
+iterable > iter-tools __takeSorted + toArray > n=10000 k=10 | 30 | 434.02 ops/s | [433.66 ops/s, 434.38 ops/s] | 434.16 ops/s |
+iterable > toArray + sort + slice > n=10000 k=10 | 30 | 249.91 ops/s | [249.73 ops/s, 250.09 ops/s] | 249.93 ops/s |
+async iterable > polyfill .asyncTopStrict > n=10000 k=10 | 30 | 608.40 ops/s | [606.32 ops/s, 610.49 ops/s] | 609.21 ops/s |
+async iterable > polyfill .asyncTop > n=10000 k=10 | 30 | 606.04 ops/s | [603.97 ops/s, 608.12 ops/s] | 606.31 ops/s |
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=10000 k=10 | 30 | 156.08 ops/s | [155.77 ops/s, 156.39 ops/s] | 156.08 ops/s |
+async iterable > Array.fromAsync + sort + slice > n=10000 k=10 | 30 | 211.95 ops/s | [211.65 ops/s, 212.25 ops/s] | 212.14 ops/s | skewed
+typedarray > polyfill .topStrict > n=10000 k=10 | 30 | 3.26k ops/s | [3.23k ops/s, 3.28k ops/s] | 3.27k ops/s | skewed
+typedarray > polyfill .top > n=10000 k=10 | 30 | 3.30k ops/s | [3.27k ops/s, 3.33k ops/s] | 3.32k ops/s | skewed
+typedarray > iter-tools __takeSorted + toArray > n=10000 k=10 | 30 | 520.87 ops/s | [518.44 ops/s, 523.30 ops/s] | 522.38 ops/s | skewed
+typedarray > toSorted + slice > n=10000 k=10 | 30 | 445.67 ops/s | [445.38 ops/s, 445.95 ops/s] | 445.60 ops/s |
+array > polyfill .topStrict > n=10000 k=100 | 30 | 2.81k ops/s | [2.79k ops/s, 2.83k ops/s] | 2.84k ops/s |
+array > polyfill .top > n=10000 k=100 | 30 | 3.43k ops/s | [3.39k ops/s, 3.48k ops/s] | 3.48k ops/s | skewed
+array > iter-tools __takeSorted + toArray > n=10000 k=100 | 30 | 308.36 ops/s | [307.74 ops/s, 308.98 ops/s] | 308.69 ops/s | skewed
+array > toSorted + slice > n=10000 k=100 | 30 | 246.61 ops/s | [246.50 ops/s, 246.72 ops/s] | 246.65 ops/s | skewed
+iterable > polyfill .topStrict > n=10000 k=100 | 30 | 1.64k ops/s | [1.63k ops/s, 1.64k ops/s] | 1.63k ops/s | skewed
+iterable > polyfill .top > n=10000 k=100 | 30 | 1.80k ops/s | [1.80k ops/s, 1.81k ops/s] | 1.81k ops/s |
+iterable > iter-tools __takeSorted + toArray > n=10000 k=100 | 30 | 290.25 ops/s | [289.86 ops/s, 290.64 ops/s] | 290.55 ops/s | skewed
+iterable > toArray + sort + slice > n=10000 k=100 | 30 | 249.62 ops/s | [249.14 ops/s, 250.10 ops/s] | 249.68 ops/s | skewed
+async iterable > polyfill .asyncTopStrict > n=10000 k=100 | 30 | 513.87 ops/s | [512.12 ops/s, 515.61 ops/s] | 514.48 ops/s |
+async iterable > polyfill .asyncTop > n=10000 k=100 | 30 | 523.15 ops/s | [520.25 ops/s, 526.06 ops/s] | 524.62 ops/s | skewed
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=10000 k=100 | 30 | 121.38 ops/s | [121.22 ops/s, 121.54 ops/s] | 121.38 ops/s |
+async iterable > Array.fromAsync + sort + slice > n=10000 k=100 | 30 | 187.99 ops/s | [187.80 ops/s, 188.19 ops/s] | 187.99 ops/s |
+typedarray > polyfill .topStrict > n=10000 k=100 | 30 | 2.30k ops/s | [2.29k ops/s, 2.31k ops/s] | 2.31k ops/s |
+typedarray > polyfill .top > n=10000 k=100 | 30 | 2.89k ops/s | [2.87k ops/s, 2.92k ops/s] | 2.93k ops/s |
+typedarray > iter-tools __takeSorted + toArray > n=10000 k=100 | 30 | 341.76 ops/s | [341.08 ops/s, 342.44 ops/s] | 342.20 ops/s | skewed
+typedarray > toSorted + slice > n=10000 k=100 | 30 | 443.61 ops/s | [443.12 ops/s, 444.10 ops/s] | 443.93 ops/s | skewed
+array > polyfill .topStrict > n=10000 k=1000 | 30 | 900.69 ops/s | [897.62 ops/s, 903.77 ops/s] | 902.12 ops/s | skewed
+array > polyfill .top > n=10000 k=1000 | 30 | 1.71k ops/s | [1.69k ops/s, 1.73k ops/s] | 1.73k ops/s |
+array > iter-tools __takeSorted + toArray > n=10000 k=1000 | 30 | 246.12 ops/s | [245.90 ops/s, 246.33 ops/s] | 246.15 ops/s |
+array > toSorted + slice > n=10000 k=1000 | 30 | 278.96 ops/s | [278.55 ops/s, 279.38 ops/s] | 278.75 ops/s |
+iterable > polyfill .topStrict > n=10000 k=1000 | 30 | 766.55 ops/s | [763.75 ops/s, 769.35 ops/s] | 768.50 ops/s | skewed
+iterable > polyfill .top > n=10000 k=1000 | 30 | 1.29k ops/s | [1.28k ops/s, 1.29k ops/s] | 1.29k ops/s | skewed
+iterable > iter-tools __takeSorted + toArray > n=10000 k=1000 | 30 | 233.68 ops/s | [233.30 ops/s, 234.07 ops/s] | 233.43 ops/s | skewed
+iterable > toArray + sort + slice > n=10000 k=1000 | 30 | 280.84 ops/s | [280.40 ops/s, 281.27 ops/s] | 280.96 ops/s | skewed
+async iterable > polyfill .asyncTopStrict > n=10000 k=1000 | 30 | 365.98 ops/s | [353.89 ops/s, 378.07 ops/s] | 375.14 ops/s | noisy, skewed
+async iterable > polyfill .asyncTop > n=10000 k=1000 | 30 | 485.74 ops/s | [483.58 ops/s, 487.91 ops/s] | 486.86 ops/s |
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=10000 k=1000 | 30 | 113.01 ops/s | [112.31 ops/s, 113.71 ops/s] | 114.03 ops/s | skewed
+async iterable > Array.fromAsync + sort + slice > n=10000 k=1000 | 30 | 212.28 ops/s | [211.14 ops/s, 213.41 ops/s] | 212.67 ops/s | skewed
+typedarray > polyfill .topStrict > n=10000 k=1000 | 30 | 873.32 ops/s | [870.17 ops/s, 876.48 ops/s] | 874.97 ops/s | skewed
+typedarray > polyfill .top > n=10000 k=1000 | 30 | 1.56k ops/s | [1.55k ops/s, 1.58k ops/s] | 1.57k ops/s |
+typedarray > iter-tools __takeSorted + toArray > n=10000 k=1000 | 30 | 242.92 ops/s | [242.76 ops/s, 243.08 ops/s] | 242.99 ops/s | skewed
+typedarray > toSorted + slice > n=10000 k=1000 | 30 | 435.20 ops/s | [434.48 ops/s, 435.92 ops/s] | 435.34 ops/s | skewed
+array > polyfill .topStrict > n=10000 k=10000 | 30 | 281.29 ops/s | [280.98 ops/s, 281.61 ops/s] | 281.52 ops/s |
+array > polyfill .top > n=10000 k=10000 | 30 | 2.07k ops/s | [2.05k ops/s, 2.09k ops/s] | 2.08k ops/s | skewed
+array > iter-tools __takeSorted + toArray > n=10000 k=10000 | 30 | 166.67 ops/s | [166.44 ops/s, 166.90 ops/s] | 166.45 ops/s |
+array > toSorted + slice > n=10000 k=10000 | 30 | 279.76 ops/s | [279.50 ops/s, 280.01 ops/s] | 279.93 ops/s | skewed
+iterable > polyfill .topStrict > n=10000 k=10000 | 30 | 261.39 ops/s | [260.43 ops/s, 262.34 ops/s] | 261.76 ops/s | skewed
+iterable > polyfill .top > n=10000 k=10000 | 30 | 1.53k ops/s | [1.52k ops/s, 1.54k ops/s] | 1.53k ops/s |
+iterable > iter-tools __takeSorted + toArray > n=10000 k=10000 | 30 | 161.24 ops/s | [160.78 ops/s, 161.69 ops/s] | 161.69 ops/s |
+iterable > toArray + sort + slice > n=10000 k=10000 | 30 | 280.79 ops/s | [280.60 ops/s, 280.98 ops/s] | 280.81 ops/s |
+async iterable > polyfill .asyncTopStrict > n=10000 k=10000 | 30 | 195.81 ops/s | [195.59 ops/s, 196.03 ops/s] | 195.99 ops/s |
+async iterable > polyfill .asyncTop > n=10000 k=10000 | 30 | 525.80 ops/s | [523.85 ops/s, 527.75 ops/s] | 526.23 ops/s |
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=10000 k=10000 | 30 | 72.54 ops/s | [72.18 ops/s, 72.89 ops/s] | 73.02 ops/s |
+async iterable > Array.fromAsync + sort + slice > n=10000 k=10000 | 30 | 213.52 ops/s | [213.27 ops/s, 213.76 ops/s] | 213.64 ops/s |
+typedarray > polyfill .topStrict > n=10000 k=10000 | 30 | 242.80 ops/s | [242.68 ops/s, 242.92 ops/s] | 242.76 ops/s |
+typedarray > polyfill .top > n=10000 k=10000 | 30 | 1.73k ops/s | [1.72k ops/s, 1.74k ops/s] | 1.73k ops/s |
+typedarray > iter-tools __takeSorted + toArray > n=10000 k=10000 | 30 | 146.27 ops/s | [146.12 ops/s, 146.41 ops/s] | 146.35 ops/s |
+typedarray > toSorted + slice > n=10000 k=10000 | 30 | 333.05 ops/s | [332.71 ops/s, 333.38 ops/s] | 333.29 ops/s | skewed
+array > polyfill .topStrict > n=100000 k=1 | 30 | 297.77 ops/s | [297.39 ops/s, 298.15 ops/s] | 298.06 ops/s | skewed
+array > polyfill .top > n=100000 k=1 | 30 | 304.33 ops/s | [303.94 ops/s, 304.72 ops/s] | 304.55 ops/s | skewed
+array > iter-tools __takeSorted + toArray > n=100000 k=1 | 30 | 76.24 ops/s | [76.13 ops/s, 76.34 ops/s] | 76.22 ops/s | skewed
+array > toSorted + slice > n=100000 k=1 | 30 | 22.03 ops/s | [21.68 ops/s, 22.38 ops/s] | 22.39 ops/s | skewed
+iterable > polyfill .topStrict > n=100000 k=1 | 30 | 199.20 ops/s | [198.43 ops/s, 199.97 ops/s] | 199.58 ops/s | skewed
+iterable > polyfill .top > n=100000 k=1 | 30 | 199.99 ops/s | [199.54 ops/s, 200.44 ops/s] | 199.91 ops/s |
+iterable > iter-tools __takeSorted + toArray > n=100000 k=1 | 30 | 66.68 ops/s | [66.56 ops/s, 66.80 ops/s] | 66.71 ops/s | skewed
+iterable > toArray + sort + slice > n=100000 k=1 | 30 | 19.89 ops/s | [19.88 ops/s, 19.90 ops/s] | 19.90 ops/s | skewed
+async iterable > polyfill .asyncTopStrict > n=100000 k=1 | 30 | 57.86 ops/s | [56.62 ops/s, 59.10 ops/s] | 59.95 ops/s | noisy
+async iterable > polyfill .asyncTop > n=100000 k=1 | 30 | 60.81 ops/s | [60.62 ops/s, 61.00 ops/s] | 60.69 ops/s |
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=100000 k=1 | 30 | 16.39 ops/s | [16.34 ops/s, 16.44 ops/s] | 16.40 ops/s |
+async iterable > Array.fromAsync + sort + slice > n=100000 k=1 | 30 | 15.01 ops/s | [14.53 ops/s, 15.49 ops/s] | 15.49 ops/s | noisy, skewed
+typedarray > polyfill .topStrict > n=100000 k=1 | 30 | 303.71 ops/s | [303.04 ops/s, 304.37 ops/s] | 304.19 ops/s | skewed
+typedarray > polyfill .top > n=100000 k=1 | 30 | 278.96 ops/s | [277.83 ops/s, 280.08 ops/s] | 279.56 ops/s | skewed
+typedarray > iter-tools __takeSorted + toArray > n=100000 k=1 | 30 | 73.66 ops/s | [73.59 ops/s, 73.72 ops/s] | 73.60 ops/s |
+typedarray > toSorted + slice > n=100000 k=1 | 30 | 33.15 ops/s | [32.26 ops/s, 34.04 ops/s] | 31.72 ops/s | noisy
+array > polyfill .topStrict > n=100000 k=10 | 30 | 295.08 ops/s | [292.82 ops/s, 297.34 ops/s] | 296.69 ops/s | skewed
+array > polyfill .top > n=100000 k=10 | 30 | 302.69 ops/s | [301.81 ops/s, 303.56 ops/s] | 303.63 ops/s | skewed
+array > iter-tools __takeSorted + toArray > n=100000 k=10 | 30 | 47.73 ops/s | [47.69 ops/s, 47.77 ops/s] | 47.72 ops/s | skewed
+array > toSorted + slice > n=100000 k=10 | 30 | 21.19 ops/s | [20.72 ops/s, 21.66 ops/s] | 21.32 ops/s | noisy
+iterable > polyfill .topStrict > n=100000 k=10 | 30 | 198.42 ops/s | [197.43 ops/s, 199.42 ops/s] | 199.48 ops/s | skewed
+iterable > polyfill .top > n=100000 k=10 | 30 | 199.40 ops/s | [198.61 ops/s, 200.20 ops/s] | 199.93 ops/s | skewed
+iterable > iter-tools __takeSorted + toArray > n=100000 k=10 | 30 | 45.63 ops/s | [44.62 ops/s, 46.64 ops/s] | 43.75 ops/s | noisy
+iterable > toArray + sort + slice > n=100000 k=10 | 30 | 22.30 ops/s | [22.29 ops/s, 22.31 ops/s] | 22.30 ops/s |
+async iterable > polyfill .asyncTopStrict > n=100000 k=10 | 30 | 60.75 ops/s | [60.50 ops/s, 61.01 ops/s] | 60.72 ops/s |
+async iterable > polyfill .asyncTop > n=100000 k=10 | 30 | 60.42 ops/s | [60.09 ops/s, 60.74 ops/s] | 60.44 ops/s |
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=100000 k=10 | 30 | 14.84 ops/s | [14.80 ops/s, 14.88 ops/s] | 14.85 ops/s |
+async iterable > Array.fromAsync + sort + slice > n=100000 k=10 | 30 | 15.02 ops/s | [14.53 ops/s, 15.50 ops/s] | 15.49 ops/s | noisy, skewed
+typedarray > polyfill .topStrict > n=100000 k=10 | 30 | 303.56 ops/s | [303.17 ops/s, 303.94 ops/s] | 303.65 ops/s |
+typedarray > polyfill .top > n=100000 k=10 | 30 | 278.86 ops/s | [278.54 ops/s, 279.18 ops/s] | 279.07 ops/s | skewed
+typedarray > iter-tools __takeSorted + toArray > n=100000 k=10 | 30 | 46.59 ops/s | [46.52 ops/s, 46.66 ops/s] | 46.61 ops/s | skewed
+typedarray > toSorted + slice > n=100000 k=10 | 30 | 35.28 ops/s | [34.87 ops/s, 35.69 ops/s] | 35.61 ops/s | skewed
+array > polyfill .topStrict > n=100000 k=100 | 30 | 283.99 ops/s | [283.45 ops/s, 284.54 ops/s] | 284.31 ops/s | skewed
+array > polyfill .top > n=100000 k=100 | 30 | 296.40 ops/s | [296.01 ops/s, 296.79 ops/s] | 296.69 ops/s | skewed
+array > iter-tools __takeSorted + toArray > n=100000 k=100 | 30 | 31.09 ops/s | [31.02 ops/s, 31.15 ops/s] | 31.13 ops/s | skewed
+array > toSorted + slice > n=100000 k=100 | 30 | 21.54 ops/s | [21.08 ops/s, 22.00 ops/s] | 22.40 ops/s | noisy
+iterable > polyfill .topStrict > n=100000 k=100 | 30 | 194.05 ops/s | [193.04 ops/s, 195.05 ops/s] | 194.84 ops/s | skewed
+iterable > polyfill .top > n=100000 k=100 | 30 | 197.49 ops/s | [197.33 ops/s, 197.65 ops/s] | 197.49 ops/s |
+iterable > iter-tools __takeSorted + toArray > n=100000 k=100 | 30 | 31.82 ops/s | [31.15 ops/s, 32.50 ops/s] | 33.09 ops/s | noisy
+iterable > toArray + sort + slice > n=100000 k=100 | 30 | 22.30 ops/s | [22.28 ops/s, 22.32 ops/s] | 22.31 ops/s |
+async iterable > polyfill .asyncTopStrict > n=100000 k=100 | 30 | 60.38 ops/s | [60.12 ops/s, 60.64 ops/s] | 60.40 ops/s |
+async iterable > polyfill .asyncTop > n=100000 k=100 | 30 | 60.35 ops/s | [60.20 ops/s, 60.51 ops/s] | 60.42 ops/s |
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=100000 k=100 | 30 | 13.05 ops/s | [13.02 ops/s, 13.08 ops/s] | 13.06 ops/s |
+async iterable > Array.fromAsync + sort + slice > n=100000 k=100 | 30 | 15.01 ops/s | [14.52 ops/s, 15.50 ops/s] | 15.48 ops/s | noisy, skewed
+typedarray > polyfill .topStrict > n=100000 k=100 | 30 | 292.09 ops/s | [291.67 ops/s, 292.51 ops/s] | 292.00 ops/s |
+typedarray > polyfill .top > n=100000 k=100 | 30 | 273.91 ops/s | [273.58 ops/s, 274.23 ops/s] | 273.96 ops/s | skewed
+typedarray > iter-tools __takeSorted + toArray > n=100000 k=100 | 30 | 30.76 ops/s | [30.52 ops/s, 30.99 ops/s] | 30.65 ops/s | skewed
+typedarray > toSorted + slice > n=100000 k=100 | 30 | 32.65 ops/s | [31.87 ops/s, 33.43 ops/s] | 31.66 ops/s | noisy
+array > polyfill .topStrict > n=100000 k=1000 | 30 | 196.01 ops/s | [195.84 ops/s, 196.18 ops/s] | 196.04 ops/s |
+array > polyfill .top > n=100000 k=1000 | 30 | 243.81 ops/s | [243.65 ops/s, 243.97 ops/s] | 243.89 ops/s |
+array > iter-tools __takeSorted + toArray > n=100000 k=1000 | 30 | 23.20 ops/s | [22.73 ops/s, 23.67 ops/s] | 22.53 ops/s | noisy, skewed
+array > toSorted + slice > n=100000 k=1000 | 30 | 22.53 ops/s | [22.44 ops/s, 22.62 ops/s] | 22.70 ops/s | skewed
+iterable > polyfill .topStrict > n=100000 k=1000 | 30 | 164.34 ops/s | [163.33 ops/s, 165.34 ops/s] | 165.44 ops/s | skewed
+iterable > polyfill .top > n=100000 k=1000 | 30 | 195.76 ops/s | [192.97 ops/s, 198.56 ops/s] | 198.10 ops/s | skewed
+iterable > iter-tools __takeSorted + toArray > n=100000 k=1000 | 30 | 24.02 ops/s | [23.97 ops/s, 24.08 ops/s] | 24.00 ops/s |
+iterable > toArray + sort + slice > n=100000 k=1000 | 30 | 22.22 ops/s | [22.17 ops/s, 22.27 ops/s] | 22.29 ops/s | skewed
+async iterable > polyfill .asyncTopStrict > n=100000 k=1000 | 30 | 53.92 ops/s | [53.73 ops/s, 54.11 ops/s] | 53.86 ops/s |
+async iterable > polyfill .asyncTop > n=100000 k=1000 | 30 | 57.75 ops/s | [57.48 ops/s, 58.03 ops/s] | 57.76 ops/s |
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=100000 k=1000 | 30 | 10.56 ops/s | [10.36 ops/s, 10.76 ops/s] | 10.25 ops/s |
+async iterable > Array.fromAsync + sort + slice > n=100000 k=1000 | 30 | 14.99 ops/s | [14.52 ops/s, 15.47 ops/s] | 15.42 ops/s | noisy, skewed
+typedarray > polyfill .topStrict > n=100000 k=1000 | 30 | 200.45 ops/s | [200.24 ops/s, 200.65 ops/s] | 200.46 ops/s |
+typedarray > polyfill .top > n=100000 k=1000 | 30 | 232.54 ops/s | [231.91 ops/s, 233.17 ops/s] | 232.99 ops/s | skewed
+typedarray > iter-tools __takeSorted + toArray > n=100000 k=1000 | 30 | 23.68 ops/s | [23.14 ops/s, 24.23 ops/s] | 23.49 ops/s | noisy
+typedarray > toSorted + slice > n=100000 k=1000 | 30 | 34.33 ops/s | [33.51 ops/s, 35.14 ops/s] | 35.17 ops/s | noisy, skewed
+array > polyfill .topStrict > n=100000 k=10000 | 30 | 53.67 ops/s | [53.58 ops/s, 53.76 ops/s] | 53.79 ops/s |
+array > polyfill .top > n=100000 k=10000 | 30 | 110.57 ops/s | [109.91 ops/s, 111.22 ops/s] | 111.26 ops/s | skewed
+array > iter-tools __takeSorted + toArray > n=100000 k=10000 | 30 | 17.34 ops/s | [16.95 ops/s, 17.73 ops/s] | 16.89 ops/s | noisy
+array > toSorted + slice > n=100000 k=10000 | 30 | 21.62 ops/s | [21.16 ops/s, 22.07 ops/s] | 22.42 ops/s | noisy
+iterable > polyfill .topStrict > n=100000 k=10000 | 30 | 49.52 ops/s | [49.44 ops/s, 49.60 ops/s] | 49.64 ops/s |
+iterable > polyfill .top > n=100000 k=10000 | 30 | 102.86 ops/s | [101.88 ops/s, 103.84 ops/s] | 102.22 ops/s | skewed
+iterable > iter-tools __takeSorted + toArray > n=100000 k=10000 | 30 | 17.91 ops/s | [17.87 ops/s, 17.95 ops/s] | 17.93 ops/s | skewed
+iterable > toArray + sort + slice > n=100000 k=10000 | 30 | 22.28 ops/s | [22.27 ops/s, 22.29 ops/s] | 22.28 ops/s |
+async iterable > polyfill .asyncTopStrict > n=100000 k=10000 | 30 | 29.69 ops/s | [29.66 ops/s, 29.72 ops/s] | 29.70 ops/s | skewed
+async iterable > polyfill .asyncTop > n=100000 k=10000 | 30 | 41.20 ops/s | [41.18 ops/s, 41.22 ops/s] | 41.21 ops/s | skewed
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=100000 k=10000 | 30 | 8.25 ops/s | [8.05 ops/s, 8.46 ops/s] | 8.45 ops/s | noisy, skewed
+async iterable > Array.fromAsync + sort + slice > n=100000 k=10000 | 30 | 15.34 ops/s | [15.00 ops/s, 15.67 ops/s] | 15.51 ops/s | noisy, skewed
+typedarray > polyfill .topStrict > n=100000 k=10000 | 30 | 54.03 ops/s | [53.94 ops/s, 54.12 ops/s] | 54.11 ops/s | skewed
+typedarray > polyfill .top > n=100000 k=10000 | 30 | 117.22 ops/s | [117.11 ops/s, 117.33 ops/s] | 117.17 ops/s |
+typedarray > iter-tools __takeSorted + toArray > n=100000 k=10000 | 30 | 17.26 ops/s | [16.87 ops/s, 17.66 ops/s] | 17.39 ops/s | noisy
+typedarray > toSorted + slice > n=100000 k=10000 | 30 | 35.06 ops/s | [34.99 ops/s, 35.13 ops/s] | 35.16 ops/s |
+array > polyfill .topStrict > n=100000 k=100000 | 30 | 21.58 ops/s | [21.57 ops/s, 21.59 ops/s] | 21.58 ops/s |
+array > polyfill .top > n=100000 k=100000 | 30 | 193.95 ops/s | [193.10 ops/s, 194.80 ops/s] | 194.49 ops/s | skewed
+array > iter-tools __takeSorted + toArray > n=100000 k=100000 | 30 | 13.88 ops/s | [13.87 ops/s, 13.90 ops/s] | 13.88 ops/s |
+array > toSorted + slice > n=100000 k=100000 | 30 | 22.38 ops/s | [22.25 ops/s, 22.50 ops/s] | 22.35 ops/s |
+iterable > polyfill .topStrict > n=100000 k=100000 | 30 | 18.19 ops/s | [18.12 ops/s, 18.26 ops/s] | 18.26 ops/s | skewed
+iterable > polyfill .top > n=100000 k=100000 | 30 | 135.09 ops/s | [134.30 ops/s, 135.88 ops/s] | 135.97 ops/s | skewed
+iterable > iter-tools __takeSorted + toArray > n=100000 k=100000 | 30 | 12.32 ops/s | [12.10 ops/s, 12.53 ops/s] | 12.10 ops/s | skewed
+iterable > toArray + sort + slice > n=100000 k=100000 | 30 | 22.34 ops/s | [22.33 ops/s, 22.35 ops/s] | 22.35 ops/s |
+async iterable > polyfill .asyncTopStrict > n=100000 k=100000 | 30 | 14.36 ops/s | [14.09 ops/s, 14.63 ops/s] | 13.94 ops/s | skewed
+async iterable > polyfill .asyncTop > n=100000 k=100000 | 30 | 46.57 ops/s | [46.32 ops/s, 46.81 ops/s] | 46.73 ops/s |
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=100000 k=100000 | 30 | 5.23 ops/s | [5.18 ops/s, 5.28 ops/s] | 5.26 ops/s | skewed
+async iterable > Array.fromAsync + sort + slice > n=100000 k=100000 | 30 | 15.54 ops/s | [15.52 ops/s, 15.57 ops/s] | 15.56 ops/s |
+typedarray > polyfill .topStrict > n=100000 k=100000 | 30 | 18.83 ops/s | [18.76 ops/s, 18.91 ops/s] | 18.90 ops/s | skewed
+typedarray > polyfill .top > n=100000 k=100000 | 30 | 171.09 ops/s | [170.90 ops/s, 171.28 ops/s] | 171.10 ops/s |
+typedarray > iter-tools __takeSorted + toArray > n=100000 k=100000 | 30 | 12.98 ops/s | [12.70 ops/s, 13.27 ops/s] | 12.86 ops/s | noisy
+typedarray > toSorted + slice > n=100000 k=100000 | 30 | 30.92 ops/s | [30.91 ops/s, 30.92 ops/s] | 30.92 ops/s |
+array > polyfill .topStrict > n=1000000 k=1 | 30 | 36.95 ops/s | [36.91 ops/s, 36.99 ops/s] | 36.99 ops/s | skewed
+array > polyfill .top > n=1000000 k=1 | 30 | 35.43 ops/s | [35.39 ops/s, 35.47 ops/s] | 35.45 ops/s | skewed
+array > iter-tools __takeSorted + toArray > n=1000000 k=1 | 30 | 8.41 ops/s | [8.39 ops/s, 8.42 ops/s] | 8.42 ops/s |
+array > toSorted + slice > n=1000000 k=1 | 30 | 1.55 ops/s | [1.53 ops/s, 1.58 ops/s] | 1.55 ops/s |
+iterable > polyfill .topStrict > n=1000000 k=1 | 30 | 19.64 ops/s | [19.58 ops/s, 19.69 ops/s] | 19.57 ops/s |
+iterable > polyfill .top > n=1000000 k=1 | 30 | 19.93 ops/s | [19.66 ops/s, 20.21 ops/s] | 19.82 ops/s | skewed
+iterable > iter-tools __takeSorted + toArray > n=1000000 k=1 | 30 | 7.16 ops/s | [7.00 ops/s, 7.32 ops/s] | 7.51 ops/s | noisy
+iterable > toArray + sort + slice > n=1000000 k=1 | 30 | 1.48 ops/s | [1.47 ops/s, 1.49 ops/s] | 1.50 ops/s |
+async iterable > polyfill .asyncTopStrict > n=1000000 k=1 | 30 | 5.15 ops/s | [5.06 ops/s, 5.24 ops/s] | 5.27 ops/s | skewed
+async iterable > polyfill .asyncTop > n=1000000 k=1 | 30 | 5.25 ops/s | [5.22 ops/s, 5.28 ops/s] | 5.24 ops/s |
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=1000000 k=1 | 30 | 1.51 ops/s | [1.50 ops/s, 1.53 ops/s] | 1.53 ops/s | skewed
+async iterable > Array.fromAsync + sort + slice > n=1000000 k=1 | 30 | 0.804 ops/s | [0.772 ops/s, 0.836 ops/s] | 0.770 ops/s | noisy, skewed
+typedarray > polyfill .topStrict > n=1000000 k=1 | 30 | 30.95 ops/s | [30.32 ops/s, 31.58 ops/s] | 29.90 ops/s | noisy
+typedarray > polyfill .top > n=1000000 k=1 | 30 | 29.66 ops/s | [29.11 ops/s, 30.21 ops/s] | 30.43 ops/s | skewed
+typedarray > iter-tools __takeSorted + toArray > n=1000000 k=1 | 30 | 8.12 ops/s | [8.03 ops/s, 8.21 ops/s] | 8.18 ops/s | skewed
+typedarray > toSorted + slice > n=1000000 k=1 | 30 | 2.63 ops/s | [2.59 ops/s, 2.67 ops/s] | 2.68 ops/s | skewed
+array > polyfill .topStrict > n=1000000 k=10 | 30 | 32.94 ops/s | [32.89 ops/s, 32.99 ops/s] | 32.99 ops/s | skewed
+array > polyfill .top > n=1000000 k=10 | 30 | 32.75 ops/s | [32.08 ops/s, 33.41 ops/s] | 31.63 ops/s | noisy
+array > iter-tools __takeSorted + toArray > n=1000000 k=10 | 30 | 5.36 ops/s | [5.35 ops/s, 5.37 ops/s] | 5.36 ops/s |
+array > toSorted + slice > n=1000000 k=10 | 30 | 1.55 ops/s | [1.52 ops/s, 1.57 ops/s] | 1.55 ops/s |
+iterable > polyfill .topStrict > n=1000000 k=10 | 30 | 19.62 ops/s | [19.52 ops/s, 19.73 ops/s] | 19.71 ops/s | skewed
+iterable > polyfill .top > n=1000000 k=10 | 30 | 19.67 ops/s | [19.61 ops/s, 19.74 ops/s] | 19.76 ops/s |
+iterable > iter-tools __takeSorted + toArray > n=1000000 k=10 | 30 | 4.93 ops/s | [4.92 ops/s, 4.93 ops/s] | 4.92 ops/s |
+iterable > toArray + sort + slice > n=1000000 k=10 | 30 | 1.48 ops/s | [1.46 ops/s, 1.49 ops/s] | 1.49 ops/s | skewed
+async iterable > polyfill .asyncTopStrict > n=1000000 k=10 | 30 | 5.25 ops/s | [5.20 ops/s, 5.31 ops/s] | 5.29 ops/s | skewed
+async iterable > polyfill .asyncTop > n=1000000 k=10 | 30 | 5.22 ops/s | [5.20 ops/s, 5.25 ops/s] | 5.25 ops/s |
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=1000000 k=10 | 30 | 1.32 ops/s | [1.29 ops/s, 1.34 ops/s] | 1.36 ops/s | noisy
+async iterable > Array.fromAsync + sort + slice > n=1000000 k=10 | 30 | 0.817 ops/s | [0.780 ops/s, 0.855 ops/s] | 0.767 ops/s | noisy
+typedarray > polyfill .topStrict > n=1000000 k=10 | 30 | 29.77 ops/s | [29.73 ops/s, 29.81 ops/s] | 29.80 ops/s |
+typedarray > polyfill .top > n=1000000 k=10 | 30 | 30.04 ops/s | [29.55 ops/s, 30.52 ops/s] | 30.67 ops/s | skewed
+typedarray > iter-tools __takeSorted + toArray > n=1000000 k=10 | 30 | 5.20 ops/s | [5.20 ops/s, 5.21 ops/s] | 5.21 ops/s |
+typedarray > toSorted + slice > n=1000000 k=10 | 30 | 2.66 ops/s | [2.63 ops/s, 2.69 ops/s] | 2.68 ops/s | skewed
+array > polyfill .topStrict > n=1000000 k=100 | 30 | 32.64 ops/s | [32.55 ops/s, 32.74 ops/s] | 32.70 ops/s | skewed
+array > polyfill .top > n=1000000 k=100 | 30 | 31.48 ops/s | [31.46 ops/s, 31.50 ops/s] | 31.50 ops/s |
+array > iter-tools __takeSorted + toArray > n=1000000 k=100 | 30 | 3.50 ops/s | [3.50 ops/s, 3.50 ops/s] | 3.50 ops/s |
+array > toSorted + slice > n=1000000 k=100 | 30 | 1.56 ops/s | [1.53 ops/s, 1.59 ops/s] | 1.55 ops/s | noisy
+iterable > polyfill .topStrict > n=1000000 k=100 | 30 | 19.54 ops/s | [19.49 ops/s, 19.59 ops/s] | 19.60 ops/s |
+iterable > polyfill .top > n=1000000 k=100 | 30 | 22.03 ops/s | [21.97 ops/s, 22.09 ops/s] | 22.10 ops/s |
+iterable > iter-tools __takeSorted + toArray > n=1000000 k=100 | 30 | 3.28 ops/s | [3.28 ops/s, 3.28 ops/s] | 3.28 ops/s | skewed
+iterable > toArray + sort + slice > n=1000000 k=100 | 30 | 1.49 ops/s | [1.49 ops/s, 1.50 ops/s] | 1.49 ops/s | skewed
+async iterable > polyfill .asyncTopStrict > n=1000000 k=100 | 30 | 5.00 ops/s | [4.90 ops/s, 5.11 ops/s] | 5.12 ops/s | noisy
+async iterable > polyfill .asyncTop > n=1000000 k=100 | 30 | 5.19 ops/s | [5.16 ops/s, 5.22 ops/s] | 5.17 ops/s |
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=1000000 k=100 | 30 | 1.19 ops/s | [1.17 ops/s, 1.21 ops/s] | 1.23 ops/s | noisy
+async iterable > Array.fromAsync + sort + slice > n=1000000 k=100 | 30 | 0.801 ops/s | [0.768 ops/s, 0.833 ops/s] | 0.769 ops/s | noisy, skewed
+typedarray > polyfill .topStrict > n=1000000 k=100 | 30 | 29.63 ops/s | [29.60 ops/s, 29.66 ops/s] | 29.63 ops/s | skewed
+typedarray > polyfill .top > n=1000000 k=100 | 30 | 29.59 ops/s | [29.02 ops/s, 30.16 ops/s] | 30.57 ops/s | noisy
+typedarray > iter-tools __takeSorted + toArray > n=1000000 k=100 | 30 | 3.40 ops/s | [3.40 ops/s, 3.41 ops/s] | 3.41 ops/s |
+typedarray > toSorted + slice > n=1000000 k=100 | 30 | 2.64 ops/s | [2.60 ops/s, 2.68 ops/s] | 2.68 ops/s | skewed
+array > polyfill .topStrict > n=1000000 k=1000 | 30 | 30.08 ops/s | [30.04 ops/s, 30.12 ops/s] | 30.11 ops/s |
+array > polyfill .top > n=1000000 k=1000 | 30 | 30.52 ops/s | [30.46 ops/s, 30.58 ops/s] | 30.59 ops/s | skewed
+array > iter-tools __takeSorted + toArray > n=1000000 k=1000 | 30 | 2.54 ops/s | [2.54 ops/s, 2.55 ops/s] | 2.54 ops/s |
+array > toSorted + slice > n=1000000 k=1000 | 30 | 1.56 ops/s | [1.53 ops/s, 1.59 ops/s] | 1.55 ops/s |
+iterable > polyfill .topStrict > n=1000000 k=1000 | 30 | 18.61 ops/s | [18.55 ops/s, 18.67 ops/s] | 18.62 ops/s |
+iterable > polyfill .top > n=1000000 k=1000 | 30 | 19.33 ops/s | [19.27 ops/s, 19.38 ops/s] | 19.43 ops/s |
+iterable > iter-tools __takeSorted + toArray > n=1000000 k=1000 | 30 | 2.41 ops/s | [2.38 ops/s, 2.45 ops/s] | 2.45 ops/s | skewed
+iterable > toArray + sort + slice > n=1000000 k=1000 | 30 | 1.45 ops/s | [1.44 ops/s, 1.47 ops/s] | 1.43 ops/s |
+async iterable > polyfill .asyncTopStrict > n=1000000 k=1000 | 30 | 4.60 ops/s | [4.52 ops/s, 4.68 ops/s] | 4.54 ops/s | skewed
+async iterable > polyfill .asyncTop > n=1000000 k=1000 | 30 | 5.13 ops/s | [5.08 ops/s, 5.19 ops/s] | 5.17 ops/s | skewed
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=1000000 k=1000 | 30 | 1.12 ops/s | [1.11 ops/s, 1.12 ops/s] | 1.12 ops/s |
+async iterable > Array.fromAsync + sort + slice > n=1000000 k=1000 | 30 | 0.806 ops/s | [0.772 ops/s, 0.840 ops/s] | 0.763 ops/s | noisy
+typedarray > polyfill .topStrict > n=1000000 k=1000 | 30 | 27.29 ops/s | [27.22 ops/s, 27.35 ops/s] | 27.23 ops/s |
+typedarray > polyfill .top > n=1000000 k=1000 | 30 | 26.54 ops/s | [26.49 ops/s, 26.59 ops/s] | 26.63 ops/s | skewed
+typedarray > iter-tools __takeSorted + toArray > n=1000000 k=1000 | 30 | 2.43 ops/s | [2.38 ops/s, 2.48 ops/s] | 2.52 ops/s | noisy
+typedarray > toSorted + slice > n=1000000 k=1000 | 30 | 2.61 ops/s | [2.56 ops/s, 2.66 ops/s] | 2.68 ops/s | skewed
+array > polyfill .topStrict > n=1000000 k=10000 | 30 | 16.12 ops/s | [16.02 ops/s, 16.22 ops/s] | 16.14 ops/s |
+array > polyfill .top > n=1000000 k=10000 | 30 | 25.09 ops/s | [24.63 ops/s, 25.56 ops/s] | 24.98 ops/s |
+array > iter-tools __takeSorted + toArray > n=1000000 k=10000 | 30 | 1.83 ops/s | [1.83 ops/s, 1.83 ops/s] | 1.83 ops/s |
+array > toSorted + slice > n=1000000 k=10000 | 30 | 1.53 ops/s | [1.51 ops/s, 1.56 ops/s] | 1.52 ops/s |
+iterable > polyfill .topStrict > n=1000000 k=10000 | 30 | 12.06 ops/s | [12.01 ops/s, 12.12 ops/s] | 12.07 ops/s |
+iterable > polyfill .top > n=1000000 k=10000 | 30 | 16.78 ops/s | [16.78 ops/s, 16.79 ops/s] | 16.78 ops/s |
+iterable > iter-tools __takeSorted + toArray > n=1000000 k=10000 | 30 | 1.78 ops/s | [1.78 ops/s, 1.78 ops/s] | 1.78 ops/s | skewed
+iterable > toArray + sort + slice > n=1000000 k=10000 | 30 | 1.49 ops/s | [1.48 ops/s, 1.49 ops/s] | 1.49 ops/s | skewed
+async iterable > polyfill .asyncTopStrict > n=1000000 k=10000 | 30 | 3.76 ops/s | [3.73 ops/s, 3.79 ops/s] | 3.77 ops/s | skewed
+async iterable > polyfill .asyncTop > n=1000000 k=10000 | 30 | 4.33 ops/s | [4.26 ops/s, 4.39 ops/s] | 4.29 ops/s | skewed
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=1000000 k=10000 | 30 | 0.844 ops/s | [0.843 ops/s, 0.845 ops/s] | 0.845 ops/s | skewed
+async iterable > Array.fromAsync + sort + slice > n=1000000 k=10000 | 30 | 0.812 ops/s | [0.778 ops/s, 0.846 ops/s] | 0.790 ops/s | noisy
+typedarray > polyfill .topStrict > n=1000000 k=10000 | 30 | 14.81 ops/s | [14.74 ops/s, 14.87 ops/s] | 14.79 ops/s |
+typedarray > polyfill .top > n=1000000 k=10000 | 30 | 23.06 ops/s | [23.05 ops/s, 23.07 ops/s] | 23.06 ops/s | skewed
+typedarray > iter-tools __takeSorted + toArray > n=1000000 k=10000 | 30 | 1.75 ops/s | [1.72 ops/s, 1.78 ops/s] | 1.80 ops/s | skewed
+typedarray > toSorted + slice > n=1000000 k=10000 | 30 | 2.64 ops/s | [2.60 ops/s, 2.68 ops/s] | 2.68 ops/s | skewed
+array > polyfill .topStrict > n=1000000 k=100000 | 30 | 2.86 ops/s | [2.85 ops/s, 2.87 ops/s] | 2.85 ops/s |
+array > polyfill .top > n=1000000 k=100000 | 30 | 9.39 ops/s | [9.29 ops/s, 9.49 ops/s] | 9.44 ops/s | skewed
+array > iter-tools __takeSorted + toArray > n=1000000 k=100000 | 30 | 1.40 ops/s | [1.37 ops/s, 1.43 ops/s] | 1.35 ops/s | noisy
+array > toSorted + slice > n=1000000 k=100000 | 30 | 1.53 ops/s | [1.51 ops/s, 1.55 ops/s] | 1.52 ops/s |
+iterable > polyfill .topStrict > n=1000000 k=100000 | 30 | 2.64 ops/s | [2.63 ops/s, 2.65 ops/s] | 2.64 ops/s | skewed
+iterable > polyfill .top > n=1000000 k=100000 | 30 | 7.86 ops/s | [7.73 ops/s, 7.99 ops/s] | 7.62 ops/s |
+iterable > iter-tools __takeSorted + toArray > n=1000000 k=100000 | 30 | 1.31 ops/s | [1.30 ops/s, 1.32 ops/s] | 1.31 ops/s | skewed
+iterable > toArray + sort + slice > n=1000000 k=100000 | 30 | 1.46 ops/s | [1.46 ops/s, 1.47 ops/s] | 1.47 ops/s | skewed
+async iterable > polyfill .asyncTopStrict > n=1000000 k=100000 | 30 | 1.65 ops/s | [1.65 ops/s, 1.66 ops/s] | 1.66 ops/s | skewed
+async iterable > polyfill .asyncTop > n=1000000 k=100000 | 30 | 3.33 ops/s | [3.31 ops/s, 3.36 ops/s] | 3.33 ops/s | skewed
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=1000000 k=100000 | 30 | 0.723 ops/s | [0.718 ops/s, 0.729 ops/s] | 0.721 ops/s | skewed
+async iterable > Array.fromAsync + sort + slice > n=1000000 k=100000 | 30 | 0.771 ops/s | [0.753 ops/s, 0.789 ops/s] | 0.739 ops/s | noisy
+typedarray > polyfill .topStrict > n=1000000 k=100000 | 30 | 2.82 ops/s | [2.81 ops/s, 2.82 ops/s] | 2.81 ops/s |
+typedarray > polyfill .top > n=1000000 k=100000 | 30 | 8.77 ops/s | [8.76 ops/s, 8.77 ops/s] | 8.76 ops/s |
+typedarray > iter-tools __takeSorted + toArray > n=1000000 k=100000 | 30 | 1.33 ops/s | [1.31 ops/s, 1.35 ops/s] | 1.31 ops/s |
+typedarray > toSorted + slice > n=1000000 k=100000 | 30 | 2.22 ops/s | [2.14 ops/s, 2.29 ops/s] | 2.36 ops/s | noisy
+array > polyfill .topStrict > n=1000000 k=1000000 | 30 | 1.37 ops/s | [1.35 ops/s, 1.39 ops/s] | 1.38 ops/s | skewed
+array > polyfill .top > n=1000000 k=1000000 | 30 | 17.59 ops/s | [17.24 ops/s, 17.95 ops/s] | 17.80 ops/s | noisy, skewed
+array > iter-tools __takeSorted + toArray > n=1000000 k=1000000 | 30 | 1.00 ops/s | [0.997 ops/s, 1.01 ops/s] | 1.01 ops/s | skewed
+array > toSorted + slice > n=1000000 k=1000000 | 30 | 1.50 ops/s | [1.49 ops/s, 1.51 ops/s] | 1.50 ops/s |
+iterable > polyfill .topStrict > n=1000000 k=1000000 | 30 | 1.31 ops/s | [1.30 ops/s, 1.31 ops/s] | 1.31 ops/s |
+iterable > polyfill .top > n=1000000 k=1000000 | 30 | 11.44 ops/s | [11.06 ops/s, 11.81 ops/s] | 11.76 ops/s | noisy, skewed
+iterable > iter-tools __takeSorted + toArray > n=1000000 k=1000000 | 30 | 0.969 ops/s | [0.964 ops/s, 0.974 ops/s] | 0.971 ops/s | skewed
+iterable > toArray + sort + slice > n=1000000 k=1000000 | 30 | 1.42 ops/s | [1.42 ops/s, 1.42 ops/s] | 1.42 ops/s |
+async iterable > polyfill .asyncTopStrict > n=1000000 k=1000000 | 30 | 0.997 ops/s | [0.982 ops/s, 1.01 ops/s] | 1.00 ops/s | skewed
+async iterable > polyfill .asyncTop > n=1000000 k=1000000 | 30 | 3.92 ops/s | [3.82 ops/s, 4.02 ops/s] | 3.88 ops/s | noisy
+async iterable > iter-tools __asyncTakeSorted + fromAsync > n=1000000 k=1000000 | 30 | 0.460 ops/s | [0.458 ops/s, 0.461 ops/s] | 0.460 ops/s |
+async iterable > Array.fromAsync + sort + slice > n=1000000 k=1000000 | 30 | 0.831 ops/s | [0.794 ops/s, 0.868 ops/s] | 0.792 ops/s | noisy, skewed
+typedarray > polyfill .topStrict > n=1000000 k=1000000 | 30 | 1.34 ops/s | [1.34 ops/s, 1.35 ops/s] | 1.35 ops/s |
+typedarray > polyfill .top > n=1000000 k=1000000 | 30 | 15.25 ops/s | [14.68 ops/s, 15.82 ops/s] | 15.65 ops/s | noisy, skewed
+typedarray > iter-tools __takeSorted + toArray > n=1000000 k=1000000 | 30 | 0.980 ops/s | [0.977 ops/s, 0.982 ops/s] | 0.982 ops/s |
+typedarray > toSorted + slice > n=1000000 k=1000000 | 30 | 1.99 ops/s | [1.96 ops/s, 2.02 ops/s] | 1.99 ops/s | skewed
 
-162 completed, 0 failed, 0 skipped
+432 completed, 0 failed, 0 skipped
 ```
 
 </details>
@@ -323,168 +593,439 @@ iterable > toArray + sort + slice > n=1000000 k=1000000 | 30 | 1.44 ops/s | [1.4
 - 🟢 means polyfill is faster than native sort
 - 🔴 means polyfill is slower than native sort
 - 🟡 means polyfill is slower than native sort but `n === k` so partial sort wasn't required
+- circles are used for strict implementations, squares for loose.
 
-| Benchmark | Input | n | k | Mean rate | 95% CI | Median rate | Relative |
+| Benchmark | Input | n | k | Mean rate | 95% CI | Median rate | Faster by X |
 |---|---|---:|---:|---:|---|---:|---:|
-| polyfill .top | array | 10 | 1 | 225.66k ops/s | [222.20k ops/s, 229.13k ops/s] | 227.25k ops/s | 🔴 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 10 | 1 | 30.73k ops/s | [29.11k ops/s, 32.36k ops/s] | 32.12k ops/s | 7.34x slower |
-| toSorted + slice | array | 10 | 1 | 304.43k ops/s | [299.69k ops/s, 309.18k ops/s] | 305.06k ops/s | **1.35x faster** |
-| polyfill .top | iterable | 10 | 1 | 167.81k ops/s | [153.64k ops/s, 181.97k ops/s] | 166.52k ops/s | 🔴 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 10 | 1 | 38.58k ops/s | [34.99k ops/s, 42.17k ops/s] | 43.31k ops/s | 4.35x slower |
-| toArray + sort + slice | iterable | 10 | 1 | 204.50k ops/s | [192.85k ops/s, 216.15k ops/s] | 209.97k ops/s | **1.22x faster** |
-| polyfill .top | array | 10 | 10 | 125.21k ops/s | [118.47k ops/s, 131.94k ops/s] | 128.61k ops/s | 🟡 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 10 | 10 | 30.88k ops/s | [28.66k ops/s, 33.10k ops/s] | 32.85k ops/s | 4.05x slower |
-| toSorted + slice | array | 10 | 10 | 238.59k ops/s | [231.14k ops/s, 246.04k ops/s] | 244.20k ops/s | **1.91x faster** |
-| polyfill .top | iterable | 10 | 10 | 153.90k ops/s | [135.27k ops/s, 172.53k ops/s] | 144.51k ops/s | 🟡 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 10 | 10 | 35.86k ops/s | [32.76k ops/s, 38.96k ops/s] | 33.92k ops/s | 4.29x slower |
-| toArray + sort + slice | iterable | 10 | 10 | 212.25k ops/s | [203.70k ops/s, 220.81k ops/s] | 212.86k ops/s | **1.38x faster** |
-| polyfill .top | array | 100 | 1 | 179.60k ops/s | [171.73k ops/s, 187.46k ops/s] | 185.15k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 100 | 1 | 22.17k ops/s | [21.70k ops/s, 22.64k ops/s] | 22.51k ops/s | 8.10x slower |
-| toSorted + slice | array | 100 | 1 | 47.70k ops/s | [46.48k ops/s, 48.93k ops/s] | 48.72k ops/s | **3.77x slower** |
-| polyfill .top | iterable | 100 | 1 | 121.66k ops/s | [117.39k ops/s, 125.94k ops/s] | 123.93k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 100 | 1 | 28.80k ops/s | [28.27k ops/s, 29.32k ops/s] | 29.13k ops/s | 4.22x slower |
-| toArray + sort + slice | iterable | 100 | 1 | 35.89k ops/s | [35.56k ops/s, 36.21k ops/s] | 35.83k ops/s | **3.39x slower** |
-| polyfill .top | array | 100 | 10 | 36.02k ops/s | [31.78k ops/s, 40.26k ops/s] | 41.20k ops/s | 🔴 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 100 | 10 | 19.90k ops/s | [18.93k ops/s, 20.86k ops/s] | 20.64k ops/s | 1.81x slower |
-| toSorted + slice | array | 100 | 10 | 48.53k ops/s | [48.18k ops/s, 48.88k ops/s] | 48.89k ops/s | **1.35x faster** |
-| polyfill .top | iterable | 100 | 10 | 52.42k ops/s | [46.68k ops/s, 58.16k ops/s] | 62.10k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 100 | 10 | 23.11k ops/s | [22.20k ops/s, 24.02k ops/s] | 23.69k ops/s | 2.27x slower |
-| toArray + sort + slice | iterable | 100 | 10 | 20.71k ops/s | [18.76k ops/s, 22.65k ops/s] | 22.57k ops/s | **2.53x slower** |
-| polyfill .top | array | 100 | 100 | 23.04k ops/s | [20.71k ops/s, 25.37k ops/s] | 18.86k ops/s | 🟡 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 100 | 100 | 16.55k ops/s | [15.88k ops/s, 17.22k ops/s] | 17.49k ops/s | 1.39x slower |
-| toSorted + slice | array | 100 | 100 | 48.35k ops/s | [47.94k ops/s, 48.76k ops/s] | 48.30k ops/s | **2.10x faster** |
-| polyfill .top | iterable | 100 | 100 | 29.87k ops/s | [29.64k ops/s, 30.10k ops/s] | 29.89k ops/s | 🟡 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 100 | 100 | 12.25k ops/s | [11.62k ops/s, 12.87k ops/s] | 12.73k ops/s | 2.44x slower |
-| toArray + sort + slice | iterable | 100 | 100 | 34.18k ops/s | [32.43k ops/s, 35.93k ops/s] | 35.77k ops/s | **1.14x faster** |
-| polyfill .top | array | 1000 | 1 | 25.19k ops/s | [24.55k ops/s, 25.84k ops/s] | 25.84k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 1000 | 1 | 6.23k ops/s | [6.12k ops/s, 6.35k ops/s] | 6.32k ops/s | 4.04x slower |
-| toSorted + slice | array | 1000 | 1 | 2.33k ops/s | [2.01k ops/s, 2.65k ops/s] | 1.96k ops/s | **10.81x slower** |
-| polyfill .top | iterable | 1000 | 1 | 18.52k ops/s | [18.17k ops/s, 18.87k ops/s] | 18.83k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 1000 | 1 | 2.74k ops/s | [2.51k ops/s, 2.97k ops/s] | 2.62k ops/s | 6.76x slower |
-| toArray + sort + slice | iterable | 1000 | 1 | 3.03k ops/s | [3.01k ops/s, 3.05k ops/s] | 3.05k ops/s | **6.11x slower** |
-| polyfill .top | array | 1000 | 10 | 26.86k ops/s | [26.43k ops/s, 27.29k ops/s] | 27.30k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 1000 | 10 | 3.07k ops/s | [3.02k ops/s, 3.13k ops/s] | 3.12k ops/s | 8.75x slower |
-| toSorted + slice | array | 1000 | 10 | 3.72k ops/s | [3.69k ops/s, 3.75k ops/s] | 3.71k ops/s | **7.22x slower** |
-| polyfill .top | iterable | 1000 | 10 | 16.75k ops/s | [16.56k ops/s, 16.93k ops/s] | 16.92k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 1000 | 10 | 3.98k ops/s | [3.91k ops/s, 4.05k ops/s] | 4.07k ops/s | 4.21x slower |
-| toArray + sort + slice | iterable | 1000 | 10 | 2.45k ops/s | [2.23k ops/s, 2.67k ops/s] | 2.38k ops/s | **6.84x slower** |
-| polyfill .top | array | 1000 | 100 | 4.43k ops/s | [4.26k ops/s, 4.59k ops/s] | 4.55k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 1000 | 100 | 2.78k ops/s | [2.72k ops/s, 2.84k ops/s] | 2.83k ops/s | 1.59x slower |
-| toSorted + slice | array | 1000 | 100 | 3.79k ops/s | [3.77k ops/s, 3.81k ops/s] | 3.82k ops/s | **1.17x slower** |
-| polyfill .top | iterable | 1000 | 100 | 8.61k ops/s | [8.51k ops/s, 8.70k ops/s] | 8.63k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 1000 | 100 | 2.06k ops/s | [1.89k ops/s, 2.24k ops/s] | 1.87k ops/s | 4.18x slower |
-| toArray + sort + slice | iterable | 1000 | 100 | 2.17k ops/s | [1.96k ops/s, 2.37k ops/s] | 1.89k ops/s | **3.97x slower** |
-| polyfill .top | array | 1000 | 1000 | 3.09k ops/s | [3.07k ops/s, 3.10k ops/s] | 3.10k ops/s | 🟡 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 1000 | 1000 | 1.59k ops/s | [1.52k ops/s, 1.66k ops/s] | 1.47k ops/s | 1.94x slower |
-| toSorted + slice | array | 1000 | 1000 | 3.78k ops/s | [3.76k ops/s, 3.80k ops/s] | 3.80k ops/s | **1.22x faster** |
-| polyfill .top | iterable | 1000 | 1000 | 2.45k ops/s | [2.25k ops/s, 2.65k ops/s] | 2.82k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 1000 | 1000 | 1.79k ops/s | [1.77k ops/s, 1.81k ops/s] | 1.80k ops/s | 1.37x slower |
-| toArray + sort + slice | iterable | 1000 | 1000 | 2.20k ops/s | [2.00k ops/s, 2.40k ops/s] | 1.88k ops/s | **1.11x slower** |
-| polyfill .top | array | 10000 | 1 | 2.85k ops/s | [2.58k ops/s, 3.11k ops/s] | 3.29k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 10000 | 1 | 761.98 ops/s | [728.45 ops/s, 795.51 ops/s] | 803.66 ops/s | 3.74x slower |
-| toSorted + slice | array | 10000 | 1 | 301.53 ops/s | [301.34 ops/s, 301.72 ops/s] | 301.74 ops/s | **9.45x slower** |
-| polyfill .top | iterable | 10000 | 1 | 1.93k ops/s | [1.91k ops/s, 1.95k ops/s] | 1.94k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 10000 | 1 | 661.21 ops/s | [650.83 ops/s, 671.58 ops/s] | 673.17 ops/s | 2.92x slower |
-| toArray + sort + slice | iterable | 10000 | 1 | 251.40 ops/s | [251.21 ops/s, 251.59 ops/s] | 251.41 ops/s | **7.68x slower** |
-| polyfill .top | array | 10000 | 10 | 3.49k ops/s | [3.45k ops/s, 3.52k ops/s] | 3.53k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 10000 | 10 | 509.55 ops/s | [507.59 ops/s, 511.51 ops/s] | 511.27 ops/s | 6.85x slower |
-| toSorted + slice | array | 10000 | 10 | 301.25 ops/s | [301.01 ops/s, 301.49 ops/s] | 301.42 ops/s | **11.59x slower** |
-| polyfill .top | iterable | 10000 | 10 | 1.92k ops/s | [1.91k ops/s, 1.93k ops/s] | 1.91k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 10000 | 10 | 454.69 ops/s | [454.40 ops/s, 454.98 ops/s] | 455.01 ops/s | 4.22x slower |
-| toArray + sort + slice | iterable | 10000 | 10 | 251.15 ops/s | [250.95 ops/s, 251.36 ops/s] | 251.19 ops/s | **7.64x slower** |
-| polyfill .top | array | 10000 | 100 | 2.64k ops/s | [2.62k ops/s, 2.65k ops/s] | 2.64k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 10000 | 100 | 333.81 ops/s | [333.54 ops/s, 334.07 ops/s] | 333.91 ops/s | 7.91x slower |
-| toSorted + slice | array | 10000 | 100 | 301.28 ops/s | [301.12 ops/s, 301.45 ops/s] | 301.29 ops/s | **8.76x slower** |
-| polyfill .top | iterable | 10000 | 100 | 1.64k ops/s | [1.63k ops/s, 1.65k ops/s] | 1.64k ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 10000 | 100 | 348.28 ops/s | [347.61 ops/s, 348.96 ops/s] | 348.89 ops/s | 4.71x slower |
-| toArray + sort + slice | iterable | 10000 | 100 | 282.65 ops/s | [282.16 ops/s, 283.15 ops/s] | 282.89 ops/s | **5.80x slower** |
-| polyfill .top | array | 10000 | 1000 | 899.00 ops/s | [896.08 ops/s, 901.92 ops/s] | 899.56 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 10000 | 1000 | 266.31 ops/s | [266.10 ops/s, 266.53 ops/s] | 266.44 ops/s | 3.38x slower |
-| toSorted + slice | array | 10000 | 1000 | 339.50 ops/s | [339.16 ops/s, 339.83 ops/s] | 339.66 ops/s | **2.65x slower** |
-| polyfill .top | iterable | 10000 | 1000 | 766.87 ops/s | [762.99 ops/s, 770.75 ops/s] | 770.32 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 10000 | 1000 | 252.16 ops/s | [251.67 ops/s, 252.66 ops/s] | 252.66 ops/s | 3.04x slower |
-| toArray + sort + slice | iterable | 10000 | 1000 | 282.30 ops/s | [281.81 ops/s, 282.79 ops/s] | 282.58 ops/s | **2.72x slower** |
-| polyfill .top | array | 10000 | 10000 | 271.77 ops/s | [271.38 ops/s, 272.17 ops/s] | 271.92 ops/s | 🟡 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 10000 | 10000 | 178.44 ops/s | [178.20 ops/s, 178.68 ops/s] | 178.63 ops/s | 1.52x slower |
-| toSorted + slice | array | 10000 | 10000 | 337.92 ops/s | [337.38 ops/s, 338.45 ops/s] | 337.78 ops/s | **1.24x faster** |
-| polyfill .top | iterable | 10000 | 10000 | 261.00 ops/s | [260.69 ops/s, 261.30 ops/s] | 261.26 ops/s | 🟡 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 10000 | 10000 | 174.02 ops/s | [173.94 ops/s, 174.09 ops/s] | 174.02 ops/s | 1.50x slower |
-| toArray + sort + slice | iterable | 10000 | 10000 | 282.28 ops/s | [282.01 ops/s, 282.54 ops/s] | 282.43 ops/s | **1.08x faster** |
-| polyfill .top | array | 100000 | 1 | 414.23 ops/s | [412.80 ops/s, 415.65 ops/s] | 415.13 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 100000 | 1 | 81.82 ops/s | [81.67 ops/s, 81.97 ops/s] | 81.87 ops/s | 5.06x slower |
-| toSorted + slice | array | 100000 | 1 | 22.38 ops/s | [22.09 ops/s, 22.68 ops/s] | 22.40 ops/s | **18.51x slower** |
-| polyfill .top | iterable | 100000 | 1 | 198.27 ops/s | [198.03 ops/s, 198.50 ops/s] | 198.36 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 100000 | 1 | 68.53 ops/s | [68.43 ops/s, 68.62 ops/s] | 68.52 ops/s | 2.89x slower |
-| toArray + sort + slice | iterable | 100000 | 1 | 20.04 ops/s | [20.03 ops/s, 20.05 ops/s] | 20.05 ops/s | **9.89x slower** |
-| polyfill .top | array | 100000 | 10 | 398.92 ops/s | [391.24 ops/s, 406.61 ops/s] | 412.15 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 100000 | 10 | 58.14 ops/s | [57.92 ops/s, 58.36 ops/s] | 58.21 ops/s | 6.86x slower |
-| toSorted + slice | array | 100000 | 10 | 22.30 ops/s | [22.10 ops/s, 22.49 ops/s] | 22.40 ops/s | **17.89x slower** |
-| polyfill .top | iterable | 100000 | 10 | 198.50 ops/s | [198.27 ops/s, 198.72 ops/s] | 198.54 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 100000 | 10 | 45.85 ops/s | [45.80 ops/s, 45.89 ops/s] | 45.86 ops/s | 4.33x slower |
-| toArray + sort + slice | iterable | 100000 | 10 | 21.38 ops/s | [20.92 ops/s, 21.83 ops/s] | 22.43 ops/s | **9.28x slower** |
-| polyfill .top | array | 100000 | 100 | 394.65 ops/s | [393.58 ops/s, 395.72 ops/s] | 395.18 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 100000 | 100 | 38.11 ops/s | [38.07 ops/s, 38.15 ops/s] | 38.14 ops/s | 10.36x slower |
-| toSorted + slice | array | 100000 | 100 | 24.93 ops/s | [24.71 ops/s, 25.15 ops/s] | 25.05 ops/s | **15.83x slower** |
-| polyfill .top | iterable | 100000 | 100 | 193.66 ops/s | [193.36 ops/s, 193.97 ops/s] | 193.93 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 100000 | 100 | 31.28 ops/s | [31.27 ops/s, 31.29 ops/s] | 31.28 ops/s | 6.19x slower |
-| toArray + sort + slice | iterable | 100000 | 100 | 21.92 ops/s | [21.53 ops/s, 22.31 ops/s] | 22.48 ops/s | **8.83x slower** |
-| polyfill .top | array | 100000 | 1000 | 247.47 ops/s | [246.75 ops/s, 248.19 ops/s] | 247.79 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 100000 | 1000 | 27.51 ops/s | [27.49 ops/s, 27.53 ops/s] | 27.53 ops/s | 9.00x slower |
-| toSorted + slice | array | 100000 | 1000 | 24.25 ops/s | [23.77 ops/s, 24.72 ops/s] | 25.03 ops/s | **10.20x slower** |
-| polyfill .top | iterable | 100000 | 1000 | 148.46 ops/s | [148.26 ops/s, 148.66 ops/s] | 148.49 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 100000 | 1000 | 23.00 ops/s | [22.98 ops/s, 23.02 ops/s] | 23.02 ops/s | 6.45x slower |
-| toArray + sort + slice | iterable | 100000 | 1000 | 20.98 ops/s | [20.53 ops/s, 21.42 ops/s] | 20.07 ops/s | **7.08x slower** |
-| polyfill .top | array | 100000 | 10000 | 56.49 ops/s | [55.59 ops/s, 57.39 ops/s] | 55.26 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 100000 | 10000 | 17.77 ops/s | [17.66 ops/s, 17.89 ops/s] | 17.69 ops/s | 3.18x slower |
-| toSorted + slice | array | 100000 | 10000 | 25.06 ops/s | [25.04 ops/s, 25.07 ops/s] | 25.06 ops/s | **2.25x slower** |
-| polyfill .top | iterable | 100000 | 10000 | 49.63 ops/s | [49.54 ops/s, 49.72 ops/s] | 49.72 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 100000 | 10000 | 17.16 ops/s | [17.15 ops/s, 17.16 ops/s] | 17.16 ops/s | 2.89x slower |
-| toArray + sort + slice | iterable | 100000 | 10000 | 22.45 ops/s | [22.44 ops/s, 22.47 ops/s] | 22.46 ops/s | **2.21x slower** |
-| polyfill .top | array | 100000 | 100000 | 20.93 ops/s | [20.92 ops/s, 20.94 ops/s] | 20.92 ops/s | 🟡 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 100000 | 100000 | 13.86 ops/s | [13.57 ops/s, 14.16 ops/s] | 13.28 ops/s | 1.51x slower |
-| toSorted + slice | array | 100000 | 100000 | 22.62 ops/s | [22.16 ops/s, 23.09 ops/s] | 22.33 ops/s | **1.08x faster** |
-| polyfill .top | iterable | 100000 | 100000 | 18.15 ops/s | [18.08 ops/s, 18.21 ops/s] | 18.20 ops/s | 🟡 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 100000 | 100000 | 13.38 ops/s | [13.12 ops/s, 13.64 ops/s] | 12.99 ops/s | 1.36x slower |
-| toArray + sort + slice | iterable | 100000 | 100000 | 19.99 ops/s | [19.98 ops/s, 19.99 ops/s] | 19.99 ops/s | **1.10x faster** |
-| polyfill .top | array | 1000000 | 1 | 40.19 ops/s | [40.06 ops/s, 40.32 ops/s] | 40.02 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 1000000 | 1 | 9.04 ops/s | [8.98 ops/s, 9.10 ops/s] | 9.11 ops/s | 4.45x slower |
-| toSorted + slice | array | 1000000 | 1 | 1.34 ops/s | [1.28 ops/s, 1.41 ops/s] | 1.27 ops/s | **29.99x slower** |
-| polyfill .top | iterable | 1000000 | 1 | 19.61 ops/s | [19.55 ops/s, 19.67 ops/s] | 19.67 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 1000000 | 1 | 7.76 ops/s | [7.75 ops/s, 7.77 ops/s] | 7.76 ops/s | 2.53x slower |
-| toArray + sort + slice | iterable | 1000000 | 1 | 1.51 ops/s | [1.51 ops/s, 1.51 ops/s] | 1.52 ops/s | **12.99x slower** |
-| polyfill .top | array | 1000000 | 10 | 35.99 ops/s | [35.88 ops/s, 36.10 ops/s] | 35.87 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 1000000 | 10 | 5.68 ops/s | [5.60 ops/s, 5.76 ops/s] | 5.76 ops/s | 6.34x slower |
-| toSorted + slice | array | 1000000 | 10 | 1.35 ops/s | [1.28 ops/s, 1.41 ops/s] | 1.27 ops/s | **26.66x slower** |
-| polyfill .top | iterable | 1000000 | 10 | 19.63 ops/s | [19.60 ops/s, 19.65 ops/s] | 19.65 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 1000000 | 10 | 4.98 ops/s | [4.88 ops/s, 5.08 ops/s] | 5.16 ops/s | 3.94x slower |
-| toArray + sort + slice | iterable | 1000000 | 10 | 1.51 ops/s | [1.50 ops/s, 1.51 ops/s] | 1.51 ops/s | **13.00x slower** |
-| polyfill .top | array | 1000000 | 100 | 35.64 ops/s | [35.53 ops/s, 35.75 ops/s] | 35.54 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 1000000 | 100 | 3.68 ops/s | [3.61 ops/s, 3.75 ops/s] | 3.78 ops/s | 9.68x slower |
-| toSorted + slice | array | 1000000 | 100 | 1.35 ops/s | [1.29 ops/s, 1.42 ops/s] | 1.35 ops/s | **26.40x slower** |
-| polyfill .top | iterable | 1000000 | 100 | 19.57 ops/s | [19.53 ops/s, 19.61 ops/s] | 19.61 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 1000000 | 100 | 3.44 ops/s | [3.38 ops/s, 3.50 ops/s] | 3.51 ops/s | 5.69x slower |
-| toArray + sort + slice | iterable | 1000000 | 100 | 1.51 ops/s | [1.50 ops/s, 1.51 ops/s] | 1.51 ops/s | **12.96x slower** |
-| polyfill .top | array | 1000000 | 1000 | 32.49 ops/s | [32.38 ops/s, 32.60 ops/s] | 32.46 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 1000000 | 1000 | 2.76 ops/s | [2.75 ops/s, 2.76 ops/s] | 2.76 ops/s | 11.77x slower |
-| toSorted + slice | array | 1000000 | 1000 | 1.35 ops/s | [1.29 ops/s, 1.41 ops/s] | 1.30 ops/s | **24.07x slower** |
-| polyfill .top | iterable | 1000000 | 1000 | 18.58 ops/s | [18.54 ops/s, 18.63 ops/s] | 18.64 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 1000000 | 1000 | 2.51 ops/s | [2.45 ops/s, 2.56 ops/s] | 2.62 ops/s | 7.40x slower |
-| toArray + sort + slice | iterable | 1000000 | 1000 | 1.51 ops/s | [1.51 ops/s, 1.51 ops/s] | 1.51 ops/s | **12.30x slower** |
-| polyfill .top | array | 1000000 | 10000 | 16.24 ops/s | [16.15 ops/s, 16.33 ops/s] | 16.19 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 1000000 | 10000 | 1.92 ops/s | [1.88 ops/s, 1.95 ops/s] | 1.97 ops/s | 8.46x slower |
-| toSorted + slice | array | 1000000 | 10000 | 1.34 ops/s | [1.28 ops/s, 1.40 ops/s] | 1.27 ops/s | **12.12x slower** |
-| polyfill .top | iterable | 1000000 | 10000 | 12.10 ops/s | [12.05 ops/s, 12.16 ops/s] | 12.08 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 1000000 | 10000 | 1.85 ops/s | [1.82 ops/s, 1.89 ops/s] | 1.92 ops/s | 6.54x slower |
-| toArray + sort + slice | iterable | 1000000 | 10000 | 1.51 ops/s | [1.51 ops/s, 1.51 ops/s] | 1.51 ops/s | **8.01x slower** |
-| polyfill .top | array | 1000000 | 100000 | 2.84 ops/s | [2.83 ops/s, 2.85 ops/s] | 2.84 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 1000000 | 100000 | 1.45 ops/s | [1.45 ops/s, 1.45 ops/s] | 1.45 ops/s | 1.96x slower |
-| toSorted + slice | array | 1000000 | 100000 | 1.34 ops/s | [1.28 ops/s, 1.41 ops/s] | 1.32 ops/s | **2.12x slower** |
-| polyfill .top | iterable | 1000000 | 100000 | 2.68 ops/s | [2.67 ops/s, 2.69 ops/s] | 2.68 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 1000000 | 100000 | 1.44 ops/s | [1.42 ops/s, 1.45 ops/s] | 1.43 ops/s | 1.86x slower |
-| toArray + sort + slice | iterable | 1000000 | 100000 | 1.49 ops/s | [1.48 ops/s, 1.49 ops/s] | 1.49 ops/s | **1.80x slower** |
-| polyfill .top | array | 1000000 | 1000000 | 1.25 ops/s | [1.24 ops/s, 1.26 ops/s] | 1.26 ops/s | 🟢 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | array | 1000000 | 1000000 | 1.03 ops/s | [1.03 ops/s, 1.04 ops/s] | 1.04 ops/s | 1.21x slower |
-| toSorted + slice | array | 1000000 | 1000000 | 1.20 ops/s | [1.18 ops/s, 1.22 ops/s] | 1.21 ops/s | **1.04x slower** |
-| polyfill .top | iterable | 1000000 | 1000000 | 1.32 ops/s | [1.32 ops/s, 1.32 ops/s] | 1.32 ops/s | 🟡 1.00x (baseline) |
-| iter-tools __takeSorted + toArray | iterable | 1000000 | 1000000 | 1.01 ops/s | [1.01 ops/s, 1.02 ops/s] | 1.01 ops/s | 1.31x slower |
-| toArray + sort + slice | iterable | 1000000 | 1000000 | 1.44 ops/s | [1.43 ops/s, 1.45 ops/s] | 1.43 ops/s | **1.09x faster** |
+| polyfill .topStrict | array | 10 | 1 | 225.32k ops/s | [212.45k ops/s, 238.20k ops/s] | 234.77k ops/s | 🟢 1.03x faster |
+| polyfill .top | array | 10 | 1 | 217.81k ops/s | [213.08k ops/s, 222.55k ops/s] | 217.02k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 10 | 1 | 31.00k ops/s | [29.48k ops/s, 32.51k ops/s] | 32.27k ops/s | 7.03x slower |
+| toSorted + slice | array | 10 | 1 | 188.01k ops/s | [186.55k ops/s, 189.47k ops/s] | 188.13k ops/s | **1.16x slower** |
+| polyfill .topStrict | iterable | 10 | 1 | 162.22k ops/s | [146.08k ops/s, 178.37k ops/s] | 171.56k ops/s | 🔴 1.32x slower |
+| polyfill .top | iterable | 10 | 1 | 214.64k ops/s | [204.61k ops/s, 224.68k ops/s] | 220.09k ops/s | 🟥 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 10 | 1 | 42.54k ops/s | [39.44k ops/s, 45.64k ops/s] | 47.38k ops/s | 5.05x slower |
+| toArray + sort + slice | iterable | 10 | 1 | 215.47k ops/s | [212.49k ops/s, 218.45k ops/s] | 214.64k ops/s | **1.00x** |
+| polyfill .asyncTopStrict | async iterable | 10 | 1 | 78.45k ops/s | [77.37k ops/s, 79.53k ops/s] | 78.02k ops/s | 🟢 1.90x faster |
+| polyfill .asyncTop | async iterable | 10 | 1 | 41.19k ops/s | [39.86k ops/s, 42.51k ops/s] | 41.61k ops/s | 🟥 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 10 | 1 | 15.16k ops/s | [13.79k ops/s, 16.54k ops/s] | 13.93k ops/s | 2.72x slower |
+| Array.fromAsync + sort + slice | async iterable | 10 | 1 | 63.29k ops/s | [61.06k ops/s, 65.52k ops/s] | 64.23k ops/s | **1.54x faster** |
+| polyfill .topStrict | typedarray | 10 | 1 | 169.73k ops/s | [161.07k ops/s, 178.39k ops/s] | 176.41k ops/s | 🟢 1.06x faster |
+| polyfill .top | typedarray | 10 | 1 | 160.20k ops/s | [154.95k ops/s, 165.45k ops/s] | 161.88k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 10 | 1 | 40.27k ops/s | [37.65k ops/s, 42.90k ops/s] | 43.43k ops/s | 3.98x slower |
+| toSorted + slice | typedarray | 10 | 1 | 104.36k ops/s | [101.74k ops/s, 106.98k ops/s] | 103.77k ops/s | **1.54x slower** |
+| polyfill .topStrict | array | 10 | 10 | 115.47k ops/s | [110.39k ops/s, 120.56k ops/s] | 116.76k ops/s | 🟡 1.20x slower |
+| polyfill .top | array | 10 | 10 | 138.76k ops/s | [130.11k ops/s, 147.42k ops/s] | 142.19k ops/s | 🟨 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 10 | 10 | 29.26k ops/s | [27.02k ops/s, 31.50k ops/s] | 29.32k ops/s | 4.74x slower |
+| toSorted + slice | array | 10 | 10 | 184.24k ops/s | [176.18k ops/s, 192.31k ops/s] | 188.04k ops/s | **1.33x faster** |
+| polyfill .topStrict | iterable | 10 | 10 | 147.14k ops/s | [126.76k ops/s, 167.51k ops/s] | 143.64k ops/s | 🟡 1.41x slower |
+| polyfill .top | iterable | 10 | 10 | 207.50k ops/s | [174.75k ops/s, 240.25k ops/s] | 162.76k ops/s | 🟨 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 10 | 10 | 33.75k ops/s | [30.70k ops/s, 36.80k ops/s] | 33.57k ops/s | 6.15x slower |
+| toArray + sort + slice | iterable | 10 | 10 | 218.77k ops/s | [210.00k ops/s, 227.55k ops/s] | 215.43k ops/s | **1.05x faster** |
+| polyfill .asyncTopStrict | async iterable | 10 | 10 | 67.42k ops/s | [66.98k ops/s, 67.85k ops/s] | 67.38k ops/s | 🟡 1.55x faster |
+| polyfill .asyncTop | async iterable | 10 | 10 | 43.45k ops/s | [40.16k ops/s, 46.74k ops/s] | 46.01k ops/s | 🟨 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 10 | 10 | 16.06k ops/s | [14.86k ops/s, 17.27k ops/s] | 15.46k ops/s | 2.71x slower |
+| Array.fromAsync + sort + slice | async iterable | 10 | 10 | 69.05k ops/s | [68.02k ops/s, 70.07k ops/s] | 69.60k ops/s | **1.59x faster** |
+| polyfill .topStrict | typedarray | 10 | 10 | 137.84k ops/s | [133.44k ops/s, 142.25k ops/s] | 136.27k ops/s | 🟢 1.28x slower |
+| polyfill .top | typedarray | 10 | 10 | 176.18k ops/s | [171.17k ops/s, 181.20k ops/s] | 175.76k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 10 | 10 | 28.07k ops/s | [26.19k ops/s, 29.94k ops/s] | 29.31k ops/s | 6.28x slower |
+| toSorted + slice | typedarray | 10 | 10 | 83.02k ops/s | [81.24k ops/s, 84.79k ops/s] | 83.18k ops/s | **2.12x slower** |
+| polyfill .topStrict | array | 100 | 1 | 158.72k ops/s | [147.83k ops/s, 169.61k ops/s] | 163.99k ops/s | 🟢 1.01x faster |
+| polyfill .top | array | 100 | 1 | 157.79k ops/s | [147.49k ops/s, 168.10k ops/s] | 164.07k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 100 | 1 | 12.61k ops/s | [11.92k ops/s, 13.30k ops/s] | 13.18k ops/s | 12.51x slower |
+| toSorted + slice | array | 100 | 1 | 33.37k ops/s | [31.99k ops/s, 34.74k ops/s] | 34.56k ops/s | **4.73x slower** |
+| polyfill .topStrict | iterable | 100 | 1 | 69.42k ops/s | [66.68k ops/s, 72.16k ops/s] | 71.29k ops/s | 🟢 1.74x slower |
+| polyfill .top | iterable | 100 | 1 | 121.02k ops/s | [116.22k ops/s, 125.83k ops/s] | 123.54k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 100 | 1 | 14.12k ops/s | [13.68k ops/s, 14.55k ops/s] | 14.59k ops/s | 8.57x slower |
+| toArray + sort + slice | iterable | 100 | 1 | 35.18k ops/s | [33.98k ops/s, 36.37k ops/s] | 36.08k ops/s | **3.44x slower** |
+| polyfill .asyncTopStrict | async iterable | 100 | 1 | 11.45k ops/s | [10.82k ops/s, 12.07k ops/s] | 11.52k ops/s | 🟢 2.48x slower |
+| polyfill .asyncTop | async iterable | 100 | 1 | 28.43k ops/s | [26.05k ops/s, 30.81k ops/s] | 24.51k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 100 | 1 | 5.24k ops/s | [4.25k ops/s, 6.23k ops/s] | 5.60k ops/s | 5.43x slower |
+| Array.fromAsync + sort + slice | async iterable | 100 | 1 | 9.64k ops/s | [9.12k ops/s, 10.16k ops/s] | 9.82k ops/s | **2.95x slower** |
+| polyfill .topStrict | typedarray | 100 | 1 | 135.74k ops/s | [134.02k ops/s, 137.46k ops/s] | 134.05k ops/s | 🟢 1.09x faster |
+| polyfill .top | typedarray | 100 | 1 | 124.15k ops/s | [112.77k ops/s, 135.53k ops/s] | 135.24k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 100 | 1 | 22.07k ops/s | [20.38k ops/s, 23.77k ops/s] | 20.76k ops/s | 5.63x slower |
+| toSorted + slice | typedarray | 100 | 1 | 28.99k ops/s | [28.52k ops/s, 29.45k ops/s] | 29.33k ops/s | **4.28x slower** |
+| polyfill .topStrict | array | 100 | 10 | 60.79k ops/s | [53.37k ops/s, 68.21k ops/s] | 74.18k ops/s | 🟢 2.04x faster |
+| polyfill .top | array | 100 | 10 | 29.81k ops/s | [27.10k ops/s, 32.51k ops/s] | 33.32k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 100 | 10 | 16.98k ops/s | [15.64k ops/s, 18.32k ops/s] | 17.63k ops/s | 1.76x slower |
+| toSorted + slice | array | 100 | 10 | 24.80k ops/s | [24.32k ops/s, 25.28k ops/s] | 25.34k ops/s | **1.20x slower** |
+| polyfill .topStrict | iterable | 100 | 10 | 62.66k ops/s | [60.22k ops/s, 65.09k ops/s] | 64.67k ops/s | 🟢 2.47x faster |
+| polyfill .top | iterable | 100 | 10 | 25.35k ops/s | [24.60k ops/s, 26.09k ops/s] | 26.53k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 100 | 10 | 16.66k ops/s | [15.30k ops/s, 18.01k ops/s] | 15.97k ops/s | 1.52x slower |
+| toArray + sort + slice | iterable | 100 | 10 | 20.87k ops/s | [19.16k ops/s, 22.57k ops/s] | 22.42k ops/s | **1.21x slower** |
+| polyfill .asyncTopStrict | async iterable | 100 | 10 | 23.25k ops/s | [21.41k ops/s, 25.10k ops/s] | 23.57k ops/s | 🟢 2.28x faster |
+| polyfill .asyncTop | async iterable | 100 | 10 | 10.21k ops/s | [9.43k ops/s, 10.98k ops/s] | 10.60k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 100 | 10 | 7.33k ops/s | [7.02k ops/s, 7.63k ops/s] | 7.48k ops/s | 1.39x slower |
+| Array.fromAsync + sort + slice | async iterable | 100 | 10 | 10.03k ops/s | [9.85k ops/s, 10.22k ops/s] | 9.94k ops/s | **1.02x slower** |
+| polyfill .topStrict | typedarray | 100 | 10 | 39.89k ops/s | [34.01k ops/s, 45.78k ops/s] | 32.05k ops/s | 🟢 1.34x faster |
+| polyfill .top | typedarray | 100 | 10 | 29.68k ops/s | [27.76k ops/s, 31.60k ops/s] | 32.33k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 100 | 10 | 19.34k ops/s | [18.12k ops/s, 20.56k ops/s] | 18.71k ops/s | 1.53x slower |
+| toSorted + slice | typedarray | 100 | 10 | 27.92k ops/s | [25.87k ops/s, 29.96k ops/s] | 28.15k ops/s | **1.06x slower** |
+| polyfill .topStrict | array | 100 | 100 | 12.54k ops/s | [11.85k ops/s, 13.23k ops/s] | 13.23k ops/s | 🟡 3.88x slower |
+| polyfill .top | array | 100 | 100 | 48.60k ops/s | [38.95k ops/s, 58.26k ops/s] | 26.24k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 100 | 100 | 6.38k ops/s | [4.66k ops/s, 8.10k ops/s] | 4.74k ops/s | 7.62x slower |
+| toSorted + slice | array | 100 | 100 | 25.08k ops/s | [24.57k ops/s, 25.59k ops/s] | 25.62k ops/s | **1.94x slower** |
+| polyfill .topStrict | iterable | 100 | 100 | 24.50k ops/s | [21.95k ops/s, 27.05k ops/s] | 29.10k ops/s | 🟢 1.20x faster |
+| polyfill .top | iterable | 100 | 100 | 20.42k ops/s | [19.20k ops/s, 21.65k ops/s] | 20.73k ops/s | 🟨 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 100 | 100 | 12.46k ops/s | [11.48k ops/s, 13.45k ops/s] | 14.01k ops/s | 1.64x slower |
+| toArray + sort + slice | iterable | 100 | 100 | 21.53k ops/s | [21.06k ops/s, 22.00k ops/s] | 22.16k ops/s | **1.05x faster** |
+| polyfill .asyncTopStrict | async iterable | 100 | 100 | 16.86k ops/s | [15.74k ops/s, 17.98k ops/s] | 18.50k ops/s | 🟢 1.70x faster |
+| polyfill .asyncTop | async iterable | 100 | 100 | 9.93k ops/s | [9.74k ops/s, 10.13k ops/s] | 9.77k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 100 | 100 | 5.42k ops/s | [5.34k ops/s, 5.51k ops/s] | 5.46k ops/s | 1.83x slower |
+| Array.fromAsync + sort + slice | async iterable | 100 | 100 | 9.73k ops/s | [8.74k ops/s, 10.72k ops/s] | 10.61k ops/s | **1.02x slower** |
+| polyfill .topStrict | typedarray | 100 | 100 | 23.43k ops/s | [20.75k ops/s, 26.10k ops/s] | 17.71k ops/s | 🟡 1.32x faster |
+| polyfill .top | typedarray | 100 | 100 | 17.77k ops/s | [14.53k ops/s, 21.01k ops/s] | 21.21k ops/s | 🟨 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 100 | 100 | 13.84k ops/s | [12.70k ops/s, 14.97k ops/s] | 15.02k ops/s | 1.28x slower |
+| toSorted + slice | typedarray | 100 | 100 | 23.78k ops/s | [23.23k ops/s, 24.34k ops/s] | 24.43k ops/s | **1.34x faster** |
+| polyfill .topStrict | array | 1000 | 1 | 22.29k ops/s | [21.79k ops/s, 22.79k ops/s] | 22.91k ops/s | 🟢 1.31x slower |
+| polyfill .top | array | 1000 | 1 | 29.31k ops/s | [27.47k ops/s, 31.16k ops/s] | 28.03k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 1000 | 1 | 5.59k ops/s | [5.39k ops/s, 5.79k ops/s] | 5.44k ops/s | 5.24x slower |
+| toSorted + slice | array | 1000 | 1 | 2.69k ops/s | [2.54k ops/s, 2.85k ops/s] | 2.93k ops/s | **10.90x slower** |
+| polyfill .topStrict | iterable | 1000 | 1 | 12.37k ops/s | [12.15k ops/s, 12.59k ops/s] | 12.25k ops/s | 🟢 1.52x slower |
+| polyfill .top | iterable | 1000 | 1 | 18.79k ops/s | [18.49k ops/s, 19.09k ops/s] | 19.01k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 1000 | 1 | 4.15k ops/s | [3.57k ops/s, 4.74k ops/s] | 3.86k ops/s | 4.53x slower |
+| toArray + sort + slice | iterable | 1000 | 1 | 2.64k ops/s | [2.42k ops/s, 2.85k ops/s] | 2.97k ops/s | **7.12x slower** |
+| polyfill .asyncTopStrict | async iterable | 1000 | 1 | 3.67k ops/s | [3.19k ops/s, 4.16k ops/s] | 4.50k ops/s | 🟢 1.04x faster |
+| polyfill .asyncTop | async iterable | 1000 | 1 | 3.52k ops/s | [3.00k ops/s, 4.04k ops/s] | 4.49k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 1000 | 1 | 1.31k ops/s | [1.24k ops/s, 1.38k ops/s] | 1.37k ops/s | 2.69x slower |
+| Array.fromAsync + sort + slice | async iterable | 1000 | 1 | 2.02k ops/s | [1.96k ops/s, 2.08k ops/s] | 2.09k ops/s | **1.74x slower** |
+| polyfill .topStrict | typedarray | 1000 | 1 | 27.30k ops/s | [26.80k ops/s, 27.79k ops/s] | 27.63k ops/s | 🟢 1.02x slower |
+| polyfill .top | typedarray | 1000 | 1 | 27.81k ops/s | [27.39k ops/s, 28.22k ops/s] | 28.05k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 1000 | 1 | 6.10k ops/s | [6.05k ops/s, 6.16k ops/s] | 6.16k ops/s | 4.56x slower |
+| toSorted + slice | typedarray | 1000 | 1 | 4.73k ops/s | [4.70k ops/s, 4.76k ops/s] | 4.77k ops/s | **5.88x slower** |
+| polyfill .topStrict | array | 1000 | 10 | 15.89k ops/s | [14.40k ops/s, 17.38k ops/s] | 17.00k ops/s | 🟢 1.92x slower |
+| polyfill .top | array | 1000 | 10 | 30.49k ops/s | [29.68k ops/s, 31.30k ops/s] | 31.18k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 1000 | 10 | 3.77k ops/s | [3.68k ops/s, 3.85k ops/s] | 3.80k ops/s | 8.09x slower |
+| toSorted + slice | array | 1000 | 10 | 2.69k ops/s | [2.54k ops/s, 2.85k ops/s] | 2.95k ops/s | **11.33x slower** |
+| polyfill .topStrict | iterable | 1000 | 10 | 16.63k ops/s | [16.42k ops/s, 16.84k ops/s] | 16.90k ops/s | 🟢 1.46x faster |
+| polyfill .top | iterable | 1000 | 10 | 11.38k ops/s | [10.67k ops/s, 12.09k ops/s] | 11.68k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 1000 | 10 | 3.81k ops/s | [3.77k ops/s, 3.85k ops/s] | 3.86k ops/s | 2.99x slower |
+| toArray + sort + slice | iterable | 1000 | 10 | 2.71k ops/s | [2.51k ops/s, 2.91k ops/s] | 3.00k ops/s | **4.20x slower** |
+| polyfill .asyncTopStrict | async iterable | 1000 | 10 | 3.67k ops/s | [3.08k ops/s, 4.26k ops/s] | 4.77k ops/s | 🟢 1.08x slower |
+| polyfill .asyncTop | async iterable | 1000 | 10 | 3.96k ops/s | [3.41k ops/s, 4.52k ops/s] | 4.95k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 1000 | 10 | 1.17k ops/s | [1.12k ops/s, 1.23k ops/s] | 1.22k ops/s | 3.38x slower |
+| Array.fromAsync + sort + slice | async iterable | 1000 | 10 | 2.03k ops/s | [1.97k ops/s, 2.09k ops/s] | 2.09k ops/s | **1.95x slower** |
+| polyfill .topStrict | typedarray | 1000 | 10 | 23.68k ops/s | [23.50k ops/s, 23.87k ops/s] | 23.84k ops/s | 🟢 1.10x slower |
+| polyfill .top | typedarray | 1000 | 10 | 26.03k ops/s | [25.70k ops/s, 26.37k ops/s] | 26.39k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 1000 | 10 | 4.06k ops/s | [4.03k ops/s, 4.09k ops/s] | 4.10k ops/s | 6.41x slower |
+| toSorted + slice | typedarray | 1000 | 10 | 4.73k ops/s | [4.70k ops/s, 4.75k ops/s] | 4.76k ops/s | **5.50x slower** |
+| polyfill .topStrict | array | 1000 | 100 | 6.42k ops/s | [5.20k ops/s, 7.64k ops/s] | 4.13k ops/s | 🟢 2.76x slower |
+| polyfill .top | array | 1000 | 100 | 17.73k ops/s | [17.45k ops/s, 18.02k ops/s] | 18.00k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 1000 | 100 | 2.68k ops/s | [2.67k ops/s, 2.69k ops/s] | 2.69k ops/s | 6.62x slower |
+| toSorted + slice | array | 1000 | 100 | 2.94k ops/s | [2.93k ops/s, 2.96k ops/s] | 2.96k ops/s | **6.03x slower** |
+| polyfill .topStrict | iterable | 1000 | 100 | 8.64k ops/s | [8.54k ops/s, 8.74k ops/s] | 8.73k ops/s | 🟢 1.00x |
+| polyfill .top | iterable | 1000 | 100 | 8.61k ops/s | [8.18k ops/s, 9.03k ops/s] | 8.87k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 1000 | 100 | 2.57k ops/s | [2.55k ops/s, 2.58k ops/s] | 2.58k ops/s | 3.35x slower |
+| toArray + sort + slice | iterable | 1000 | 100 | 2.35k ops/s | [2.11k ops/s, 2.60k ops/s] | 1.86k ops/s | **3.66x slower** |
+| polyfill .asyncTopStrict | async iterable | 1000 | 100 | 3.21k ops/s | [2.84k ops/s, 3.58k ops/s] | 3.73k ops/s | 🟢 1.08x slower |
+| polyfill .asyncTop | async iterable | 1000 | 100 | 3.48k ops/s | [3.01k ops/s, 3.95k ops/s] | 4.27k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 1000 | 100 | 998.25 ops/s | [972.61 ops/s, 1.02k ops/s] | 988.70 ops/s | 3.49x slower |
+| Array.fromAsync + sort + slice | async iterable | 1000 | 100 | 2.10k ops/s | [2.10k ops/s, 2.11k ops/s] | 2.10k ops/s | **1.66x slower** |
+| polyfill .topStrict | typedarray | 1000 | 100 | 10.20k ops/s | [10.10k ops/s, 10.31k ops/s] | 10.17k ops/s | 🟢 1.56x slower |
+| polyfill .top | typedarray | 1000 | 100 | 15.93k ops/s | [15.72k ops/s, 16.14k ops/s] | 16.05k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 1000 | 100 | 2.66k ops/s | [2.65k ops/s, 2.68k ops/s] | 2.67k ops/s | 5.99x slower |
+| toSorted + slice | typedarray | 1000 | 100 | 4.61k ops/s | [4.58k ops/s, 4.64k ops/s] | 4.64k ops/s | **3.46x slower** |
+| polyfill .topStrict | array | 1000 | 1000 | 3.14k ops/s | [3.13k ops/s, 3.15k ops/s] | 3.16k ops/s | 🟢 5.84x slower |
+| polyfill .top | array | 1000 | 1000 | 18.33k ops/s | [18.05k ops/s, 18.60k ops/s] | 18.53k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 1000 | 1000 | 1.75k ops/s | [1.73k ops/s, 1.76k ops/s] | 1.75k ops/s | 10.47x slower |
+| toSorted + slice | array | 1000 | 1000 | 2.94k ops/s | [2.93k ops/s, 2.95k ops/s] | 2.96k ops/s | **6.23x slower** |
+| polyfill .topStrict | iterable | 1000 | 1000 | 2.51k ops/s | [2.31k ops/s, 2.72k ops/s] | 2.85k ops/s | 🟡 5.00x slower |
+| polyfill .top | iterable | 1000 | 1000 | 12.55k ops/s | [12.34k ops/s, 12.76k ops/s] | 12.77k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 1000 | 1000 | 1.67k ops/s | [1.66k ops/s, 1.68k ops/s] | 1.67k ops/s | 7.51x slower |
+| toArray + sort + slice | iterable | 1000 | 1000 | 2.74k ops/s | [2.55k ops/s, 2.93k ops/s] | 3.01k ops/s | **4.58x slower** |
+| polyfill .asyncTopStrict | async iterable | 1000 | 1000 | 1.90k ops/s | [1.78k ops/s, 2.01k ops/s] | 2.02k ops/s | 🟡 1.57x slower |
+| polyfill .asyncTop | async iterable | 1000 | 1000 | 2.99k ops/s | [2.48k ops/s, 3.51k ops/s] | 1.86k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 1000 | 1000 | 661.36 ops/s | [645.32 ops/s, 677.39 ops/s] | 668.67 ops/s | 4.52x slower |
+| Array.fromAsync + sort + slice | async iterable | 1000 | 1000 | 2.10k ops/s | [2.09k ops/s, 2.11k ops/s] | 2.10k ops/s | **1.42x slower** |
+| polyfill .topStrict | typedarray | 1000 | 1000 | 3.09k ops/s | [3.07k ops/s, 3.10k ops/s] | 3.09k ops/s | 🟡 5.28x slower |
+| polyfill .top | typedarray | 1000 | 1000 | 16.30k ops/s | [15.98k ops/s, 16.63k ops/s] | 16.62k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 1000 | 1000 | 1.73k ops/s | [1.71k ops/s, 1.74k ops/s] | 1.73k ops/s | 9.42x slower |
+| toSorted + slice | typedarray | 1000 | 1000 | 3.81k ops/s | [3.79k ops/s, 3.83k ops/s] | 3.84k ops/s | **4.28x slower** |
+| polyfill .topStrict | array | 10000 | 1 | 3.38k ops/s | [3.36k ops/s, 3.39k ops/s] | 3.40k ops/s | 🟢 1.08x slower |
+| polyfill .top | array | 10000 | 1 | 3.66k ops/s | [3.64k ops/s, 3.68k ops/s] | 3.68k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 10000 | 1 | 760.71 ops/s | [758.30 ops/s, 763.11 ops/s] | 761.36 ops/s | 4.81x slower |
+| toSorted + slice | array | 10000 | 1 | 246.67 ops/s | [246.59 ops/s, 246.74 ops/s] | 246.72 ops/s | **14.84x slower** |
+| polyfill .topStrict | iterable | 10000 | 1 | 1.96k ops/s | [1.96k ops/s, 1.97k ops/s] | 1.97k ops/s | 🟢 1.01x slower |
+| polyfill .top | iterable | 10000 | 1 | 1.97k ops/s | [1.96k ops/s, 1.98k ops/s] | 1.97k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 10000 | 1 | 742.09 ops/s | [740.59 ops/s, 743.60 ops/s] | 743.52 ops/s | 2.65x slower |
+| toArray + sort + slice | iterable | 10000 | 1 | 259.65 ops/s | [254.30 ops/s, 264.99 ops/s] | 250.44 ops/s | **7.59x slower** |
+| polyfill .asyncTopStrict | async iterable | 10000 | 1 | 544.07 ops/s | [541.65 ops/s, 546.49 ops/s] | 544.79 ops/s | 🟢 1.00x |
+| polyfill .asyncTop | async iterable | 10000 | 1 | 541.45 ops/s | [539.59 ops/s, 543.32 ops/s] | 542.75 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 10000 | 1 | 155.16 ops/s | [154.83 ops/s, 155.50 ops/s] | 154.93 ops/s | 3.49x slower |
+| Array.fromAsync + sort + slice | async iterable | 10000 | 1 | 188.55 ops/s | [188.37 ops/s, 188.73 ops/s] | 188.55 ops/s | **2.87x slower** |
+| polyfill .topStrict | typedarray | 10000 | 1 | 2.97k ops/s | [2.96k ops/s, 2.99k ops/s] | 3.00k ops/s | 🟢 1.00x |
+| polyfill .top | typedarray | 10000 | 1 | 2.98k ops/s | [2.96k ops/s, 3.01k ops/s] | 3.01k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 10000 | 1 | 726.07 ops/s | [725.00 ops/s, 727.14 ops/s] | 726.49 ops/s | 4.10x slower |
+| toSorted + slice | typedarray | 10000 | 1 | 394.75 ops/s | [394.41 ops/s, 395.08 ops/s] | 394.83 ops/s | **7.55x slower** |
+| polyfill .topStrict | array | 10000 | 10 | 3.28k ops/s | [3.26k ops/s, 3.29k ops/s] | 3.30k ops/s | 🟢 1.10x slower |
+| polyfill .top | array | 10000 | 10 | 3.60k ops/s | [3.57k ops/s, 3.63k ops/s] | 3.64k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 10000 | 10 | 475.46 ops/s | [474.52 ops/s, 476.40 ops/s] | 475.56 ops/s | 7.57x slower |
+| toSorted + slice | array | 10000 | 10 | 246.58 ops/s | [246.52 ops/s, 246.65 ops/s] | 246.58 ops/s | **14.60x slower** |
+| polyfill .topStrict | iterable | 10000 | 10 | 1.94k ops/s | [1.93k ops/s, 1.94k ops/s] | 1.94k ops/s | 🟢 1.01x faster |
+| polyfill .top | iterable | 10000 | 10 | 1.92k ops/s | [1.87k ops/s, 1.97k ops/s] | 1.96k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 10000 | 10 | 434.02 ops/s | [433.66 ops/s, 434.38 ops/s] | 434.16 ops/s | 4.42x slower |
+| toArray + sort + slice | iterable | 10000 | 10 | 249.91 ops/s | [249.73 ops/s, 250.09 ops/s] | 249.93 ops/s | **7.68x slower** |
+| polyfill .asyncTopStrict | async iterable | 10000 | 10 | 608.40 ops/s | [606.32 ops/s, 610.49 ops/s] | 609.21 ops/s | 🟢 1.00x |
+| polyfill .asyncTop | async iterable | 10000 | 10 | 606.04 ops/s | [603.97 ops/s, 608.12 ops/s] | 606.31 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 10000 | 10 | 156.08 ops/s | [155.77 ops/s, 156.39 ops/s] | 156.08 ops/s | 3.88x slower |
+| Array.fromAsync + sort + slice | async iterable | 10000 | 10 | 211.95 ops/s | [211.65 ops/s, 212.25 ops/s] | 212.14 ops/s | **2.86x slower** |
+| polyfill .topStrict | typedarray | 10000 | 10 | 3.26k ops/s | [3.23k ops/s, 3.28k ops/s] | 3.27k ops/s | 🟢 1.01x slower |
+| polyfill .top | typedarray | 10000 | 10 | 3.30k ops/s | [3.27k ops/s, 3.33k ops/s] | 3.32k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 10000 | 10 | 520.87 ops/s | [518.44 ops/s, 523.30 ops/s] | 522.38 ops/s | 6.34x slower |
+| toSorted + slice | typedarray | 10000 | 10 | 445.67 ops/s | [445.38 ops/s, 445.95 ops/s] | 445.60 ops/s | **7.40x slower** |
+| polyfill .topStrict | array | 10000 | 100 | 2.81k ops/s | [2.79k ops/s, 2.83k ops/s] | 2.84k ops/s | 🟢 1.22x slower |
+| polyfill .top | array | 10000 | 100 | 3.43k ops/s | [3.39k ops/s, 3.48k ops/s] | 3.48k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 10000 | 100 | 308.36 ops/s | [307.74 ops/s, 308.98 ops/s] | 308.69 ops/s | 11.12x slower |
+| toSorted + slice | array | 10000 | 100 | 246.61 ops/s | [246.50 ops/s, 246.72 ops/s] | 246.65 ops/s | **13.91x slower** |
+| polyfill .topStrict | iterable | 10000 | 100 | 1.64k ops/s | [1.63k ops/s, 1.64k ops/s] | 1.63k ops/s | 🟢 1.10x slower |
+| polyfill .top | iterable | 10000 | 100 | 1.80k ops/s | [1.80k ops/s, 1.81k ops/s] | 1.81k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 10000 | 100 | 290.25 ops/s | [289.86 ops/s, 290.64 ops/s] | 290.55 ops/s | 6.20x slower |
+| toArray + sort + slice | iterable | 10000 | 100 | 249.62 ops/s | [249.14 ops/s, 250.10 ops/s] | 249.68 ops/s | **7.21x slower** |
+| polyfill .asyncTopStrict | async iterable | 10000 | 100 | 513.87 ops/s | [512.12 ops/s, 515.61 ops/s] | 514.48 ops/s | 🟢 1.02x slower |
+| polyfill .asyncTop | async iterable | 10000 | 100 | 523.15 ops/s | [520.25 ops/s, 526.06 ops/s] | 524.62 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 10000 | 100 | 121.38 ops/s | [121.22 ops/s, 121.54 ops/s] | 121.38 ops/s | 4.31x slower |
+| Array.fromAsync + sort + slice | async iterable | 10000 | 100 | 187.99 ops/s | [187.80 ops/s, 188.19 ops/s] | 187.99 ops/s | **2.78x slower** |
+| polyfill .topStrict | typedarray | 10000 | 100 | 2.30k ops/s | [2.29k ops/s, 2.31k ops/s] | 2.31k ops/s | 🟢 1.26x slower |
+| polyfill .top | typedarray | 10000 | 100 | 2.89k ops/s | [2.87k ops/s, 2.92k ops/s] | 2.93k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 10000 | 100 | 341.76 ops/s | [341.08 ops/s, 342.44 ops/s] | 342.20 ops/s | 8.46x slower |
+| toSorted + slice | typedarray | 10000 | 100 | 443.61 ops/s | [443.12 ops/s, 444.10 ops/s] | 443.93 ops/s | **6.51x slower** |
+| polyfill .topStrict | array | 10000 | 1000 | 900.69 ops/s | [897.62 ops/s, 903.77 ops/s] | 902.12 ops/s | 🟢 1.90x slower |
+| polyfill .top | array | 10000 | 1000 | 1.71k ops/s | [1.69k ops/s, 1.73k ops/s] | 1.73k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 10000 | 1000 | 246.12 ops/s | [245.90 ops/s, 246.33 ops/s] | 246.15 ops/s | 6.95x slower |
+| toSorted + slice | array | 10000 | 1000 | 278.96 ops/s | [278.55 ops/s, 279.38 ops/s] | 278.75 ops/s | **6.13x slower** |
+| polyfill .topStrict | iterable | 10000 | 1000 | 766.55 ops/s | [763.75 ops/s, 769.35 ops/s] | 768.50 ops/s | 🟢 1.68x slower |
+| polyfill .top | iterable | 10000 | 1000 | 1.29k ops/s | [1.28k ops/s, 1.29k ops/s] | 1.29k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 10000 | 1000 | 233.68 ops/s | [233.30 ops/s, 234.07 ops/s] | 233.43 ops/s | 5.52x slower |
+| toArray + sort + slice | iterable | 10000 | 1000 | 280.84 ops/s | [280.40 ops/s, 281.27 ops/s] | 280.96 ops/s | **4.59x slower** |
+| polyfill .asyncTopStrict | async iterable | 10000 | 1000 | 365.98 ops/s | [353.89 ops/s, 378.07 ops/s] | 375.14 ops/s | 🟢 1.33x slower |
+| polyfill .asyncTop | async iterable | 10000 | 1000 | 485.74 ops/s | [483.58 ops/s, 487.91 ops/s] | 486.86 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 10000 | 1000 | 113.01 ops/s | [112.31 ops/s, 113.71 ops/s] | 114.03 ops/s | 4.30x slower |
+| Array.fromAsync + sort + slice | async iterable | 10000 | 1000 | 212.28 ops/s | [211.14 ops/s, 213.41 ops/s] | 212.67 ops/s | **2.29x slower** |
+| polyfill .topStrict | typedarray | 10000 | 1000 | 873.32 ops/s | [870.17 ops/s, 876.48 ops/s] | 874.97 ops/s | 🟢 1.79x slower |
+| polyfill .top | typedarray | 10000 | 1000 | 1.56k ops/s | [1.55k ops/s, 1.58k ops/s] | 1.57k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 10000 | 1000 | 242.92 ops/s | [242.76 ops/s, 243.08 ops/s] | 242.99 ops/s | 6.42x slower |
+| toSorted + slice | typedarray | 10000 | 1000 | 435.20 ops/s | [434.48 ops/s, 435.92 ops/s] | 435.34 ops/s | **3.58x slower** |
+| polyfill .topStrict | array | 10000 | 10000 | 281.29 ops/s | [280.98 ops/s, 281.61 ops/s] | 281.52 ops/s | 🟢 7.36x slower |
+| polyfill .top | array | 10000 | 10000 | 2.07k ops/s | [2.05k ops/s, 2.09k ops/s] | 2.08k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 10000 | 10000 | 166.67 ops/s | [166.44 ops/s, 166.90 ops/s] | 166.45 ops/s | 12.42x slower |
+| toSorted + slice | array | 10000 | 10000 | 279.76 ops/s | [279.50 ops/s, 280.01 ops/s] | 279.93 ops/s | **7.40x slower** |
+| polyfill .topStrict | iterable | 10000 | 10000 | 261.39 ops/s | [260.43 ops/s, 262.34 ops/s] | 261.76 ops/s | 🟡 5.85x slower |
+| polyfill .top | iterable | 10000 | 10000 | 1.53k ops/s | [1.52k ops/s, 1.54k ops/s] | 1.53k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 10000 | 10000 | 161.24 ops/s | [160.78 ops/s, 161.69 ops/s] | 161.69 ops/s | 9.49x slower |
+| toArray + sort + slice | iterable | 10000 | 10000 | 280.79 ops/s | [280.60 ops/s, 280.98 ops/s] | 280.81 ops/s | **5.45x slower** |
+| polyfill .asyncTopStrict | async iterable | 10000 | 10000 | 195.81 ops/s | [195.59 ops/s, 196.03 ops/s] | 195.99 ops/s | 🟡 2.69x slower |
+| polyfill .asyncTop | async iterable | 10000 | 10000 | 525.80 ops/s | [523.85 ops/s, 527.75 ops/s] | 526.23 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 10000 | 10000 | 72.54 ops/s | [72.18 ops/s, 72.89 ops/s] | 73.02 ops/s | 7.25x slower |
+| Array.fromAsync + sort + slice | async iterable | 10000 | 10000 | 213.52 ops/s | [213.27 ops/s, 213.76 ops/s] | 213.64 ops/s | **2.46x slower** |
+| polyfill .topStrict | typedarray | 10000 | 10000 | 242.80 ops/s | [242.68 ops/s, 242.92 ops/s] | 242.76 ops/s | 🟡 7.13x slower |
+| polyfill .top | typedarray | 10000 | 10000 | 1.73k ops/s | [1.72k ops/s, 1.74k ops/s] | 1.73k ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 10000 | 10000 | 146.27 ops/s | [146.12 ops/s, 146.41 ops/s] | 146.35 ops/s | 11.83x slower |
+| toSorted + slice | typedarray | 10000 | 10000 | 333.05 ops/s | [332.71 ops/s, 333.38 ops/s] | 333.29 ops/s | **5.19x slower** |
+| polyfill .topStrict | array | 100000 | 1 | 297.77 ops/s | [297.39 ops/s, 298.15 ops/s] | 298.06 ops/s | 🟢 1.02x slower |
+| polyfill .top | array | 100000 | 1 | 304.33 ops/s | [303.94 ops/s, 304.72 ops/s] | 304.55 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 100000 | 1 | 76.24 ops/s | [76.13 ops/s, 76.34 ops/s] | 76.22 ops/s | 3.99x slower |
+| toSorted + slice | array | 100000 | 1 | 22.03 ops/s | [21.68 ops/s, 22.38 ops/s] | 22.39 ops/s | **13.81x slower** |
+| polyfill .topStrict | iterable | 100000 | 1 | 199.20 ops/s | [198.43 ops/s, 199.97 ops/s] | 199.58 ops/s | 🟢 1.00x |
+| polyfill .top | iterable | 100000 | 1 | 199.99 ops/s | [199.54 ops/s, 200.44 ops/s] | 199.91 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 100000 | 1 | 66.68 ops/s | [66.56 ops/s, 66.80 ops/s] | 66.71 ops/s | 3.00x slower |
+| toArray + sort + slice | iterable | 100000 | 1 | 19.89 ops/s | [19.88 ops/s, 19.90 ops/s] | 19.90 ops/s | **10.05x slower** |
+| polyfill .asyncTopStrict | async iterable | 100000 | 1 | 57.86 ops/s | [56.62 ops/s, 59.10 ops/s] | 59.95 ops/s | 🟢 1.05x slower |
+| polyfill .asyncTop | async iterable | 100000 | 1 | 60.81 ops/s | [60.62 ops/s, 61.00 ops/s] | 60.69 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 100000 | 1 | 16.39 ops/s | [16.34 ops/s, 16.44 ops/s] | 16.40 ops/s | 3.71x slower |
+| Array.fromAsync + sort + slice | async iterable | 100000 | 1 | 15.01 ops/s | [14.53 ops/s, 15.49 ops/s] | 15.49 ops/s | **4.05x slower** |
+| polyfill .topStrict | typedarray | 100000 | 1 | 303.71 ops/s | [303.04 ops/s, 304.37 ops/s] | 304.19 ops/s | 🟢 1.09x faster |
+| polyfill .top | typedarray | 100000 | 1 | 278.96 ops/s | [277.83 ops/s, 280.08 ops/s] | 279.56 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 100000 | 1 | 73.66 ops/s | [73.59 ops/s, 73.72 ops/s] | 73.60 ops/s | 3.79x slower |
+| toSorted + slice | typedarray | 100000 | 1 | 33.15 ops/s | [32.26 ops/s, 34.04 ops/s] | 31.72 ops/s | **8.42x slower** |
+| polyfill .topStrict | array | 100000 | 10 | 295.08 ops/s | [292.82 ops/s, 297.34 ops/s] | 296.69 ops/s | 🟢 1.03x slower |
+| polyfill .top | array | 100000 | 10 | 302.69 ops/s | [301.81 ops/s, 303.56 ops/s] | 303.63 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 100000 | 10 | 47.73 ops/s | [47.69 ops/s, 47.77 ops/s] | 47.72 ops/s | 6.34x slower |
+| toSorted + slice | array | 100000 | 10 | 21.19 ops/s | [20.72 ops/s, 21.66 ops/s] | 21.32 ops/s | **14.28x slower** |
+| polyfill .topStrict | iterable | 100000 | 10 | 198.42 ops/s | [197.43 ops/s, 199.42 ops/s] | 199.48 ops/s | 🟢 1.00x |
+| polyfill .top | iterable | 100000 | 10 | 199.40 ops/s | [198.61 ops/s, 200.20 ops/s] | 199.93 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 100000 | 10 | 45.63 ops/s | [44.62 ops/s, 46.64 ops/s] | 43.75 ops/s | 4.37x slower |
+| toArray + sort + slice | iterable | 100000 | 10 | 22.30 ops/s | [22.29 ops/s, 22.31 ops/s] | 22.30 ops/s | **8.94x slower** |
+| polyfill .asyncTopStrict | async iterable | 100000 | 10 | 60.75 ops/s | [60.50 ops/s, 61.01 ops/s] | 60.72 ops/s | 🟢 1.01x faster |
+| polyfill .asyncTop | async iterable | 100000 | 10 | 60.42 ops/s | [60.09 ops/s, 60.74 ops/s] | 60.44 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 100000 | 10 | 14.84 ops/s | [14.80 ops/s, 14.88 ops/s] | 14.85 ops/s | 4.07x slower |
+| Array.fromAsync + sort + slice | async iterable | 100000 | 10 | 15.02 ops/s | [14.53 ops/s, 15.50 ops/s] | 15.49 ops/s | **4.02x slower** |
+| polyfill .topStrict | typedarray | 100000 | 10 | 303.56 ops/s | [303.17 ops/s, 303.94 ops/s] | 303.65 ops/s | 🟢 1.09x faster |
+| polyfill .top | typedarray | 100000 | 10 | 278.86 ops/s | [278.54 ops/s, 279.18 ops/s] | 279.07 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 100000 | 10 | 46.59 ops/s | [46.52 ops/s, 46.66 ops/s] | 46.61 ops/s | 5.99x slower |
+| toSorted + slice | typedarray | 100000 | 10 | 35.28 ops/s | [34.87 ops/s, 35.69 ops/s] | 35.61 ops/s | **7.90x slower** |
+| polyfill .topStrict | array | 100000 | 100 | 283.99 ops/s | [283.45 ops/s, 284.54 ops/s] | 284.31 ops/s | 🟢 1.04x slower |
+| polyfill .top | array | 100000 | 100 | 296.40 ops/s | [296.01 ops/s, 296.79 ops/s] | 296.69 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 100000 | 100 | 31.09 ops/s | [31.02 ops/s, 31.15 ops/s] | 31.13 ops/s | 9.53x slower |
+| toSorted + slice | array | 100000 | 100 | 21.54 ops/s | [21.08 ops/s, 22.00 ops/s] | 22.40 ops/s | **13.76x slower** |
+| polyfill .topStrict | iterable | 100000 | 100 | 194.05 ops/s | [193.04 ops/s, 195.05 ops/s] | 194.84 ops/s | 🟢 1.02x slower |
+| polyfill .top | iterable | 100000 | 100 | 197.49 ops/s | [197.33 ops/s, 197.65 ops/s] | 197.49 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 100000 | 100 | 31.82 ops/s | [31.15 ops/s, 32.50 ops/s] | 33.09 ops/s | 6.21x slower |
+| toArray + sort + slice | iterable | 100000 | 100 | 22.30 ops/s | [22.28 ops/s, 22.32 ops/s] | 22.31 ops/s | **8.86x slower** |
+| polyfill .asyncTopStrict | async iterable | 100000 | 100 | 60.38 ops/s | [60.12 ops/s, 60.64 ops/s] | 60.40 ops/s | 🟢 1.00x |
+| polyfill .asyncTop | async iterable | 100000 | 100 | 60.35 ops/s | [60.20 ops/s, 60.51 ops/s] | 60.42 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 100000 | 100 | 13.05 ops/s | [13.02 ops/s, 13.08 ops/s] | 13.06 ops/s | 4.62x slower |
+| Array.fromAsync + sort + slice | async iterable | 100000 | 100 | 15.01 ops/s | [14.52 ops/s, 15.50 ops/s] | 15.48 ops/s | **4.02x slower** |
+| polyfill .topStrict | typedarray | 100000 | 100 | 292.09 ops/s | [291.67 ops/s, 292.51 ops/s] | 292.00 ops/s | 🟢 1.07x faster |
+| polyfill .top | typedarray | 100000 | 100 | 273.91 ops/s | [273.58 ops/s, 274.23 ops/s] | 273.96 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 100000 | 100 | 30.76 ops/s | [30.52 ops/s, 30.99 ops/s] | 30.65 ops/s | 8.90x slower |
+| toSorted + slice | typedarray | 100000 | 100 | 32.65 ops/s | [31.87 ops/s, 33.43 ops/s] | 31.66 ops/s | **8.39x slower** |
+| polyfill .topStrict | array | 100000 | 1000 | 196.01 ops/s | [195.84 ops/s, 196.18 ops/s] | 196.04 ops/s | 🟢 1.24x slower |
+| polyfill .top | array | 100000 | 1000 | 243.81 ops/s | [243.65 ops/s, 243.97 ops/s] | 243.89 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 100000 | 1000 | 23.20 ops/s | [22.73 ops/s, 23.67 ops/s] | 22.53 ops/s | 10.51x slower |
+| toSorted + slice | array | 100000 | 1000 | 22.53 ops/s | [22.44 ops/s, 22.62 ops/s] | 22.70 ops/s | **10.82x slower** |
+| polyfill .topStrict | iterable | 100000 | 1000 | 164.34 ops/s | [163.33 ops/s, 165.34 ops/s] | 165.44 ops/s | 🟢 1.19x slower |
+| polyfill .top | iterable | 100000 | 1000 | 195.76 ops/s | [192.97 ops/s, 198.56 ops/s] | 198.10 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 100000 | 1000 | 24.02 ops/s | [23.97 ops/s, 24.08 ops/s] | 24.00 ops/s | 8.15x slower |
+| toArray + sort + slice | iterable | 100000 | 1000 | 22.22 ops/s | [22.17 ops/s, 22.27 ops/s] | 22.29 ops/s | **8.81x slower** |
+| polyfill .asyncTopStrict | async iterable | 100000 | 1000 | 53.92 ops/s | [53.73 ops/s, 54.11 ops/s] | 53.86 ops/s | 🟢 1.07x slower |
+| polyfill .asyncTop | async iterable | 100000 | 1000 | 57.75 ops/s | [57.48 ops/s, 58.03 ops/s] | 57.76 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 100000 | 1000 | 10.56 ops/s | [10.36 ops/s, 10.76 ops/s] | 10.25 ops/s | 5.47x slower |
+| Array.fromAsync + sort + slice | async iterable | 100000 | 1000 | 14.99 ops/s | [14.52 ops/s, 15.47 ops/s] | 15.42 ops/s | **3.85x slower** |
+| polyfill .topStrict | typedarray | 100000 | 1000 | 200.45 ops/s | [200.24 ops/s, 200.65 ops/s] | 200.46 ops/s | 🟢 1.16x slower |
+| polyfill .top | typedarray | 100000 | 1000 | 232.54 ops/s | [231.91 ops/s, 233.17 ops/s] | 232.99 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 100000 | 1000 | 23.68 ops/s | [23.14 ops/s, 24.23 ops/s] | 23.49 ops/s | 9.82x slower |
+| toSorted + slice | typedarray | 100000 | 1000 | 34.33 ops/s | [33.51 ops/s, 35.14 ops/s] | 35.17 ops/s | **6.77x slower** |
+| polyfill .topStrict | array | 100000 | 10000 | 53.67 ops/s | [53.58 ops/s, 53.76 ops/s] | 53.79 ops/s | 🟢 2.06x slower |
+| polyfill .top | array | 100000 | 10000 | 110.57 ops/s | [109.91 ops/s, 111.22 ops/s] | 111.26 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 100000 | 10000 | 17.34 ops/s | [16.95 ops/s, 17.73 ops/s] | 16.89 ops/s | 6.38x slower |
+| toSorted + slice | array | 100000 | 10000 | 21.62 ops/s | [21.16 ops/s, 22.07 ops/s] | 22.42 ops/s | **5.11x slower** |
+| polyfill .topStrict | iterable | 100000 | 10000 | 49.52 ops/s | [49.44 ops/s, 49.60 ops/s] | 49.64 ops/s | 🟢 2.08x slower |
+| polyfill .top | iterable | 100000 | 10000 | 102.86 ops/s | [101.88 ops/s, 103.84 ops/s] | 102.22 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 100000 | 10000 | 17.91 ops/s | [17.87 ops/s, 17.95 ops/s] | 17.93 ops/s | 5.74x slower |
+| toArray + sort + slice | iterable | 100000 | 10000 | 22.28 ops/s | [22.27 ops/s, 22.29 ops/s] | 22.28 ops/s | **4.62x slower** |
+| polyfill .asyncTopStrict | async iterable | 100000 | 10000 | 29.69 ops/s | [29.66 ops/s, 29.72 ops/s] | 29.70 ops/s | 🟢 1.39x slower |
+| polyfill .asyncTop | async iterable | 100000 | 10000 | 41.20 ops/s | [41.18 ops/s, 41.22 ops/s] | 41.21 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 100000 | 10000 | 8.25 ops/s | [8.05 ops/s, 8.46 ops/s] | 8.45 ops/s | 4.99x slower |
+| Array.fromAsync + sort + slice | async iterable | 100000 | 10000 | 15.34 ops/s | [15.00 ops/s, 15.67 ops/s] | 15.51 ops/s | **2.69x slower** |
+| polyfill .topStrict | typedarray | 100000 | 10000 | 54.03 ops/s | [53.94 ops/s, 54.12 ops/s] | 54.11 ops/s | 🟢 2.17x slower |
+| polyfill .top | typedarray | 100000 | 10000 | 117.22 ops/s | [117.11 ops/s, 117.33 ops/s] | 117.17 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 100000 | 10000 | 17.26 ops/s | [16.87 ops/s, 17.66 ops/s] | 17.39 ops/s | 6.79x slower |
+| toSorted + slice | typedarray | 100000 | 10000 | 35.06 ops/s | [34.99 ops/s, 35.13 ops/s] | 35.16 ops/s | **3.34x slower** |
+| polyfill .topStrict | array | 100000 | 100000 | 21.58 ops/s | [21.57 ops/s, 21.59 ops/s] | 21.58 ops/s | 🟡 8.99x slower |
+| polyfill .top | array | 100000 | 100000 | 193.95 ops/s | [193.10 ops/s, 194.80 ops/s] | 194.49 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 100000 | 100000 | 13.88 ops/s | [13.87 ops/s, 13.90 ops/s] | 13.88 ops/s | 13.97x slower |
+| toSorted + slice | array | 100000 | 100000 | 22.38 ops/s | [22.25 ops/s, 22.50 ops/s] | 22.35 ops/s | **8.67x slower** |
+| polyfill .topStrict | iterable | 100000 | 100000 | 18.19 ops/s | [18.12 ops/s, 18.26 ops/s] | 18.26 ops/s | 🟡 7.43x slower |
+| polyfill .top | iterable | 100000 | 100000 | 135.09 ops/s | [134.30 ops/s, 135.88 ops/s] | 135.97 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 100000 | 100000 | 12.32 ops/s | [12.10 ops/s, 12.53 ops/s] | 12.10 ops/s | 10.97x slower |
+| toArray + sort + slice | iterable | 100000 | 100000 | 22.34 ops/s | [22.33 ops/s, 22.35 ops/s] | 22.35 ops/s | **6.05x slower** |
+| polyfill .asyncTopStrict | async iterable | 100000 | 100000 | 14.36 ops/s | [14.09 ops/s, 14.63 ops/s] | 13.94 ops/s | 🟡 3.24x slower |
+| polyfill .asyncTop | async iterable | 100000 | 100000 | 46.57 ops/s | [46.32 ops/s, 46.81 ops/s] | 46.73 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 100000 | 100000 | 5.23 ops/s | [5.18 ops/s, 5.28 ops/s] | 5.26 ops/s | 8.90x slower |
+| Array.fromAsync + sort + slice | async iterable | 100000 | 100000 | 15.54 ops/s | [15.52 ops/s, 15.57 ops/s] | 15.56 ops/s | **3.00x slower** |
+| polyfill .topStrict | typedarray | 100000 | 100000 | 18.83 ops/s | [18.76 ops/s, 18.91 ops/s] | 18.90 ops/s | 🟡 9.09x slower |
+| polyfill .top | typedarray | 100000 | 100000 | 171.09 ops/s | [170.90 ops/s, 171.28 ops/s] | 171.10 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 100000 | 100000 | 12.98 ops/s | [12.70 ops/s, 13.27 ops/s] | 12.86 ops/s | 13.18x slower |
+| toSorted + slice | typedarray | 100000 | 100000 | 30.92 ops/s | [30.91 ops/s, 30.92 ops/s] | 30.92 ops/s | **5.53x slower** |
+| polyfill .topStrict | array | 1000000 | 1 | 36.95 ops/s | [36.91 ops/s, 36.99 ops/s] | 36.99 ops/s | 🟢 1.04x faster |
+| polyfill .top | array | 1000000 | 1 | 35.43 ops/s | [35.39 ops/s, 35.47 ops/s] | 35.45 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 1000000 | 1 | 8.41 ops/s | [8.39 ops/s, 8.42 ops/s] | 8.42 ops/s | 4.21x slower |
+| toSorted + slice | array | 1000000 | 1 | 1.55 ops/s | [1.53 ops/s, 1.58 ops/s] | 1.55 ops/s | **22.86x slower** |
+| polyfill .topStrict | iterable | 1000000 | 1 | 19.64 ops/s | [19.58 ops/s, 19.69 ops/s] | 19.57 ops/s | 🟢 1.01x slower |
+| polyfill .top | iterable | 1000000 | 1 | 19.93 ops/s | [19.66 ops/s, 20.21 ops/s] | 19.82 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 1000000 | 1 | 7.16 ops/s | [7.00 ops/s, 7.32 ops/s] | 7.51 ops/s | 2.78x slower |
+| toArray + sort + slice | iterable | 1000000 | 1 | 1.48 ops/s | [1.47 ops/s, 1.49 ops/s] | 1.50 ops/s | **13.47x slower** |
+| polyfill .asyncTopStrict | async iterable | 1000000 | 1 | 5.15 ops/s | [5.06 ops/s, 5.24 ops/s] | 5.27 ops/s | 🟢 1.02x slower |
+| polyfill .asyncTop | async iterable | 1000000 | 1 | 5.25 ops/s | [5.22 ops/s, 5.28 ops/s] | 5.24 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 1000000 | 1 | 1.51 ops/s | [1.50 ops/s, 1.53 ops/s] | 1.53 ops/s | 3.48x slower |
+| Array.fromAsync + sort + slice | async iterable | 1000000 | 1 | 0.804 ops/s | [0.772 ops/s, 0.836 ops/s] | 0.770 ops/s | **6.53x slower** |
+| polyfill .topStrict | typedarray | 1000000 | 1 | 30.95 ops/s | [30.32 ops/s, 31.58 ops/s] | 29.90 ops/s | 🟢 1.04x faster |
+| polyfill .top | typedarray | 1000000 | 1 | 29.66 ops/s | [29.11 ops/s, 30.21 ops/s] | 30.43 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 1000000 | 1 | 8.12 ops/s | [8.03 ops/s, 8.21 ops/s] | 8.18 ops/s | 3.65x slower |
+| toSorted + slice | typedarray | 1000000 | 1 | 2.63 ops/s | [2.59 ops/s, 2.67 ops/s] | 2.68 ops/s | **11.28x slower** |
+| polyfill .topStrict | array | 1000000 | 10 | 32.94 ops/s | [32.89 ops/s, 32.99 ops/s] | 32.99 ops/s | 🟢 1.01x faster |
+| polyfill .top | array | 1000000 | 10 | 32.75 ops/s | [32.08 ops/s, 33.41 ops/s] | 31.63 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 1000000 | 10 | 5.36 ops/s | [5.35 ops/s, 5.37 ops/s] | 5.36 ops/s | 6.11x slower |
+| toSorted + slice | array | 1000000 | 10 | 1.55 ops/s | [1.52 ops/s, 1.57 ops/s] | 1.55 ops/s | **21.13x slower** |
+| polyfill .topStrict | iterable | 1000000 | 10 | 19.62 ops/s | [19.52 ops/s, 19.73 ops/s] | 19.71 ops/s | 🟢 1.00x |
+| polyfill .top | iterable | 1000000 | 10 | 19.67 ops/s | [19.61 ops/s, 19.74 ops/s] | 19.76 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 1000000 | 10 | 4.93 ops/s | [4.92 ops/s, 4.93 ops/s] | 4.92 ops/s | 3.99x slower |
+| toArray + sort + slice | iterable | 1000000 | 10 | 1.48 ops/s | [1.46 ops/s, 1.49 ops/s] | 1.49 ops/s | **13.29x slower** |
+| polyfill .asyncTopStrict | async iterable | 1000000 | 10 | 5.25 ops/s | [5.20 ops/s, 5.31 ops/s] | 5.29 ops/s | 🟢 1.01x faster |
+| polyfill .asyncTop | async iterable | 1000000 | 10 | 5.22 ops/s | [5.20 ops/s, 5.25 ops/s] | 5.25 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 1000000 | 10 | 1.32 ops/s | [1.29 ops/s, 1.34 ops/s] | 1.36 ops/s | 3.95x slower |
+| Array.fromAsync + sort + slice | async iterable | 1000000 | 10 | 0.817 ops/s | [0.780 ops/s, 0.855 ops/s] | 0.767 ops/s | **6.39x slower** |
+| polyfill .topStrict | typedarray | 1000000 | 10 | 29.77 ops/s | [29.73 ops/s, 29.81 ops/s] | 29.80 ops/s | 🟢 1.01x slower |
+| polyfill .top | typedarray | 1000000 | 10 | 30.04 ops/s | [29.55 ops/s, 30.52 ops/s] | 30.67 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 1000000 | 10 | 5.20 ops/s | [5.20 ops/s, 5.21 ops/s] | 5.21 ops/s | 5.78x slower |
+| toSorted + slice | typedarray | 1000000 | 10 | 2.66 ops/s | [2.63 ops/s, 2.69 ops/s] | 2.68 ops/s | **11.29x slower** |
+| polyfill .topStrict | array | 1000000 | 100 | 32.64 ops/s | [32.55 ops/s, 32.74 ops/s] | 32.70 ops/s | 🟢 1.04x faster |
+| polyfill .top | array | 1000000 | 100 | 31.48 ops/s | [31.46 ops/s, 31.50 ops/s] | 31.50 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 1000000 | 100 | 3.50 ops/s | [3.50 ops/s, 3.50 ops/s] | 3.50 ops/s | 8.99x slower |
+| toSorted + slice | array | 1000000 | 100 | 1.56 ops/s | [1.53 ops/s, 1.59 ops/s] | 1.55 ops/s | **20.18x slower** |
+| polyfill .topStrict | iterable | 1000000 | 100 | 19.54 ops/s | [19.49 ops/s, 19.59 ops/s] | 19.60 ops/s | 🟢 1.13x slower |
+| polyfill .top | iterable | 1000000 | 100 | 22.03 ops/s | [21.97 ops/s, 22.09 ops/s] | 22.10 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 1000000 | 100 | 3.28 ops/s | [3.28 ops/s, 3.28 ops/s] | 3.28 ops/s | 6.72x slower |
+| toArray + sort + slice | iterable | 1000000 | 100 | 1.49 ops/s | [1.49 ops/s, 1.50 ops/s] | 1.49 ops/s | **14.79x slower** |
+| polyfill .asyncTopStrict | async iterable | 1000000 | 100 | 5.00 ops/s | [4.90 ops/s, 5.11 ops/s] | 5.12 ops/s | 🟢 1.04x slower |
+| polyfill .asyncTop | async iterable | 1000000 | 100 | 5.19 ops/s | [5.16 ops/s, 5.22 ops/s] | 5.17 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 1000000 | 100 | 1.19 ops/s | [1.17 ops/s, 1.21 ops/s] | 1.23 ops/s | 4.36x slower |
+| Array.fromAsync + sort + slice | async iterable | 1000000 | 100 | 0.801 ops/s | [0.768 ops/s, 0.833 ops/s] | 0.769 ops/s | **6.48x slower** |
+| polyfill .topStrict | typedarray | 1000000 | 100 | 29.63 ops/s | [29.60 ops/s, 29.66 ops/s] | 29.63 ops/s | 🟢 1.00x |
+| polyfill .top | typedarray | 1000000 | 100 | 29.59 ops/s | [29.02 ops/s, 30.16 ops/s] | 30.57 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 1000000 | 100 | 3.40 ops/s | [3.40 ops/s, 3.41 ops/s] | 3.41 ops/s | 8.70x slower |
+| toSorted + slice | typedarray | 1000000 | 100 | 2.64 ops/s | [2.60 ops/s, 2.68 ops/s] | 2.68 ops/s | **11.21x slower** |
+| polyfill .topStrict | array | 1000000 | 1000 | 30.08 ops/s | [30.04 ops/s, 30.12 ops/s] | 30.11 ops/s | 🟢 1.01x slower |
+| polyfill .top | array | 1000000 | 1000 | 30.52 ops/s | [30.46 ops/s, 30.58 ops/s] | 30.59 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 1000000 | 1000 | 2.54 ops/s | [2.54 ops/s, 2.55 ops/s] | 2.54 ops/s | 12.02x slower |
+| toSorted + slice | array | 1000000 | 1000 | 1.56 ops/s | [1.53 ops/s, 1.59 ops/s] | 1.55 ops/s | **19.56x slower** |
+| polyfill .topStrict | iterable | 1000000 | 1000 | 18.61 ops/s | [18.55 ops/s, 18.67 ops/s] | 18.62 ops/s | 🟢 1.04x slower |
+| polyfill .top | iterable | 1000000 | 1000 | 19.33 ops/s | [19.27 ops/s, 19.38 ops/s] | 19.43 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 1000000 | 1000 | 2.41 ops/s | [2.38 ops/s, 2.45 ops/s] | 2.45 ops/s | 8.02x slower |
+| toArray + sort + slice | iterable | 1000000 | 1000 | 1.45 ops/s | [1.44 ops/s, 1.47 ops/s] | 1.43 ops/s | **13.33x slower** |
+| polyfill .asyncTopStrict | async iterable | 1000000 | 1000 | 4.60 ops/s | [4.52 ops/s, 4.68 ops/s] | 4.54 ops/s | 🟢 1.12x slower |
+| polyfill .asyncTop | async iterable | 1000000 | 1000 | 5.13 ops/s | [5.08 ops/s, 5.19 ops/s] | 5.17 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 1000000 | 1000 | 1.12 ops/s | [1.11 ops/s, 1.12 ops/s] | 1.12 ops/s | 4.58x slower |
+| Array.fromAsync + sort + slice | async iterable | 1000000 | 1000 | 0.806 ops/s | [0.772 ops/s, 0.840 ops/s] | 0.763 ops/s | **6.36x slower** |
+| polyfill .topStrict | typedarray | 1000000 | 1000 | 27.29 ops/s | [27.22 ops/s, 27.35 ops/s] | 27.23 ops/s | 🟢 1.03x faster |
+| polyfill .top | typedarray | 1000000 | 1000 | 26.54 ops/s | [26.49 ops/s, 26.59 ops/s] | 26.63 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 1000000 | 1000 | 2.43 ops/s | [2.38 ops/s, 2.48 ops/s] | 2.52 ops/s | 10.92x slower |
+| toSorted + slice | typedarray | 1000000 | 1000 | 2.61 ops/s | [2.56 ops/s, 2.66 ops/s] | 2.68 ops/s | **10.17x slower** |
+| polyfill .topStrict | array | 1000000 | 10000 | 16.12 ops/s | [16.02 ops/s, 16.22 ops/s] | 16.14 ops/s | 🟢 1.56x slower |
+| polyfill .top | array | 1000000 | 10000 | 25.09 ops/s | [24.63 ops/s, 25.56 ops/s] | 24.98 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 1000000 | 10000 | 1.83 ops/s | [1.83 ops/s, 1.83 ops/s] | 1.83 ops/s | 13.71x slower |
+| toSorted + slice | array | 1000000 | 10000 | 1.53 ops/s | [1.51 ops/s, 1.56 ops/s] | 1.52 ops/s | **16.40x slower** |
+| polyfill .topStrict | iterable | 1000000 | 10000 | 12.06 ops/s | [12.01 ops/s, 12.12 ops/s] | 12.07 ops/s | 🟢 1.39x slower |
+| polyfill .top | iterable | 1000000 | 10000 | 16.78 ops/s | [16.78 ops/s, 16.79 ops/s] | 16.78 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 1000000 | 10000 | 1.78 ops/s | [1.78 ops/s, 1.78 ops/s] | 1.78 ops/s | 9.43x slower |
+| toArray + sort + slice | iterable | 1000000 | 10000 | 1.49 ops/s | [1.48 ops/s, 1.49 ops/s] | 1.49 ops/s | **11.26x slower** |
+| polyfill .asyncTopStrict | async iterable | 1000000 | 10000 | 3.76 ops/s | [3.73 ops/s, 3.79 ops/s] | 3.77 ops/s | 🟢 1.15x slower |
+| polyfill .asyncTop | async iterable | 1000000 | 10000 | 4.33 ops/s | [4.26 ops/s, 4.39 ops/s] | 4.29 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 1000000 | 10000 | 0.844 ops/s | [0.843 ops/s, 0.845 ops/s] | 0.845 ops/s | 5.13x slower |
+| Array.fromAsync + sort + slice | async iterable | 1000000 | 10000 | 0.812 ops/s | [0.778 ops/s, 0.846 ops/s] | 0.790 ops/s | **5.33x slower** |
+| polyfill .topStrict | typedarray | 1000000 | 10000 | 14.81 ops/s | [14.74 ops/s, 14.87 ops/s] | 14.79 ops/s | 🟢 1.56x slower |
+| polyfill .top | typedarray | 1000000 | 10000 | 23.06 ops/s | [23.05 ops/s, 23.07 ops/s] | 23.06 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 1000000 | 10000 | 1.75 ops/s | [1.72 ops/s, 1.78 ops/s] | 1.80 ops/s | 13.18x slower |
+| toSorted + slice | typedarray | 1000000 | 10000 | 2.64 ops/s | [2.60 ops/s, 2.68 ops/s] | 2.68 ops/s | **8.73x slower** |
+| polyfill .topStrict | array | 1000000 | 100000 | 2.86 ops/s | [2.85 ops/s, 2.87 ops/s] | 2.85 ops/s | 🟢 3.28x slower |
+| polyfill .top | array | 1000000 | 100000 | 9.39 ops/s | [9.29 ops/s, 9.49 ops/s] | 9.44 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 1000000 | 100000 | 1.40 ops/s | [1.37 ops/s, 1.43 ops/s] | 1.35 ops/s | 6.71x slower |
+| toSorted + slice | array | 1000000 | 100000 | 1.53 ops/s | [1.51 ops/s, 1.55 ops/s] | 1.52 ops/s | **6.14x slower** |
+| polyfill .topStrict | iterable | 1000000 | 100000 | 2.64 ops/s | [2.63 ops/s, 2.65 ops/s] | 2.64 ops/s | 🟢 2.98x slower |
+| polyfill .top | iterable | 1000000 | 100000 | 7.86 ops/s | [7.73 ops/s, 7.99 ops/s] | 7.62 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 1000000 | 100000 | 1.31 ops/s | [1.30 ops/s, 1.32 ops/s] | 1.31 ops/s | 6.00x slower |
+| toArray + sort + slice | iterable | 1000000 | 100000 | 1.46 ops/s | [1.46 ops/s, 1.47 ops/s] | 1.47 ops/s | **5.38x slower** |
+| polyfill .asyncTopStrict | async iterable | 1000000 | 100000 | 1.65 ops/s | [1.65 ops/s, 1.66 ops/s] | 1.66 ops/s | 🟢 2.02x slower |
+| polyfill .asyncTop | async iterable | 1000000 | 100000 | 3.33 ops/s | [3.31 ops/s, 3.36 ops/s] | 3.33 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 1000000 | 100000 | 0.723 ops/s | [0.718 ops/s, 0.729 ops/s] | 0.721 ops/s | 4.61x slower |
+| Array.fromAsync + sort + slice | async iterable | 1000000 | 100000 | 0.771 ops/s | [0.753 ops/s, 0.789 ops/s] | 0.739 ops/s | **4.32x slower** |
+| polyfill .topStrict | typedarray | 1000000 | 100000 | 2.82 ops/s | [2.81 ops/s, 2.82 ops/s] | 2.81 ops/s | 🟢 3.11x slower |
+| polyfill .top | typedarray | 1000000 | 100000 | 8.77 ops/s | [8.76 ops/s, 8.77 ops/s] | 8.76 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 1000000 | 100000 | 1.33 ops/s | [1.31 ops/s, 1.35 ops/s] | 1.31 ops/s | 6.59x slower |
+| toSorted + slice | typedarray | 1000000 | 100000 | 2.22 ops/s | [2.14 ops/s, 2.29 ops/s] | 2.36 ops/s | **3.95x slower** |
+| polyfill .topStrict | array | 1000000 | 1000000 | 1.37 ops/s | [1.35 ops/s, 1.39 ops/s] | 1.38 ops/s | 🟡 12.84x slower |
+| polyfill .top | array | 1000000 | 1000000 | 17.59 ops/s | [17.24 ops/s, 17.95 ops/s] | 17.80 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | array | 1000000 | 1000000 | 1.00 ops/s | [0.997 ops/s, 1.01 ops/s] | 1.01 ops/s | 17.59x slower |
+| toSorted + slice | array | 1000000 | 1000000 | 1.50 ops/s | [1.49 ops/s, 1.51 ops/s] | 1.50 ops/s | **11.73x slower** |
+| polyfill .topStrict | iterable | 1000000 | 1000000 | 1.31 ops/s | [1.30 ops/s, 1.31 ops/s] | 1.31 ops/s | 🟡 8.73x slower |
+| polyfill .top | iterable | 1000000 | 1000000 | 11.44 ops/s | [11.06 ops/s, 11.81 ops/s] | 11.76 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | iterable | 1000000 | 1000000 | 0.969 ops/s | [0.964 ops/s, 0.974 ops/s] | 0.971 ops/s | 11.81x slower |
+| toArray + sort + slice | iterable | 1000000 | 1000000 | 1.42 ops/s | [1.42 ops/s, 1.42 ops/s] | 1.42 ops/s | **8.06x slower** |
+| polyfill .asyncTopStrict | async iterable | 1000000 | 1000000 | 0.997 ops/s | [0.982 ops/s, 1.01 ops/s] | 1.00 ops/s | 🟢 3.93x slower |
+| polyfill .asyncTop | async iterable | 1000000 | 1000000 | 3.92 ops/s | [3.82 ops/s, 4.02 ops/s] | 3.88 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __asyncTakeSorted + fromAsync | async iterable | 1000000 | 1000000 | 0.460 ops/s | [0.458 ops/s, 0.461 ops/s] | 0.460 ops/s | 8.52x slower |
+| Array.fromAsync + sort + slice | async iterable | 1000000 | 1000000 | 0.831 ops/s | [0.794 ops/s, 0.868 ops/s] | 0.792 ops/s | **4.72x slower** |
+| polyfill .topStrict | typedarray | 1000000 | 1000000 | 1.34 ops/s | [1.34 ops/s, 1.35 ops/s] | 1.35 ops/s | 🟡 11.38x slower |
+| polyfill .top | typedarray | 1000000 | 1000000 | 15.25 ops/s | [14.68 ops/s, 15.82 ops/s] | 15.65 ops/s | 🟩 1.00x (baseline) |
+| iter-tools __takeSorted + toArray | typedarray | 1000000 | 1000000 | 0.980 ops/s | [0.977 ops/s, 0.982 ops/s] | 0.982 ops/s | 15.56x slower |
+| toSorted + slice | typedarray | 1000000 | 1000000 | 1.99 ops/s | [1.96 ops/s, 2.02 ops/s] | 1.99 ops/s | **7.66x slower** |
